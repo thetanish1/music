@@ -396,8 +396,55 @@ class MusicPlayerStore extends EventTarget {
     }
 
     this.recordPlayStats(trackToPlay);
+
+    // Auto-pop up lyrics drawer on tablet/desktop when playing a track
+    const changed = [];
+    if (typeof window !== 'undefined' && window.innerWidth >= 768 && !this.state.isNowPlayingOpen) {
+      if (!this.state.isSidePanelOpen || this.state.sidePanelTab !== 'lyrics') {
+        this.state.isSidePanelOpen = true;
+        this.state.sidePanelTab = 'lyrics';
+        changed.push('side-panel');
+      }
+    }
+
     await mpAudioEngine.loadAndPlay(trackToPlay, { autoplay: true, useCrossfade });
-    this.emitState(['queue', 'history']);
+    this.emitState(['queue', 'history', ...changed]);
+
+    const remaining = this.state.queue.length - 1 - this.state.queueIndex;
+    if (!Array.isArray(newQueue) || newQueue.length === 0 || remaining < 3) {
+      this.enrichRelatedUpNext(trackToPlay);
+    }
+  }
+
+  async enrichRelatedUpNext(track) {
+    if (!track) return;
+    this._enrichTargetId = track.id;
+    try {
+      const existingIds = new Set(this.state.queue.map(t => t.id));
+      const similar = await getMusicProvider().getSimilarTracks(track, existingIds);
+      if (this._enrichTargetId !== track.id || this.state.currentTrack?.id !== track.id) return;
+
+      const currentQueueIds = new Set(this.state.queue.map(t => t.id));
+      const fresh = similar.filter(t => t && !currentQueueIds.has(t.id));
+      if (fresh.length === 0) return;
+
+      const knownIds = new Set(this.allTracks.map(t => t.id));
+      let added = false;
+      for (const item of fresh) {
+        if (!knownIds.has(item.id)) {
+          this.allTracks.push(item);
+          knownIds.add(item.id);
+          added = true;
+        }
+      }
+      if (added) this.recomputeBackgrounds();
+
+      this.state.queue = [...this.state.queue, ...fresh];
+      this.preloadNextTrack();
+      this.emitState(['queue']);
+    } catch {
+      // Ignore network/search errors when enriching up-next suggestions
+    }
   }
 
   async playFromQueueIndex(index) {
@@ -462,10 +509,21 @@ class MusicPlayerStore extends EventTarget {
     }
 
     if (res.type === 'autoplay') {
-      const similar = await getMusicProvider().getSimilarTracks(this.state.currentTrack);
       const existingIds = new Set(this.state.queue.map(t => t.id));
+      const similar = await getMusicProvider().getSimilarTracks(this.state.currentTrack, existingIds);
       const fresh = similar.filter(t => !existingIds.has(t.id));
       if (fresh.length > 0) {
+        const knownIds = new Set(this.allTracks.map(t => t.id));
+        let added = false;
+        for (const item of fresh) {
+          if (!knownIds.has(item.id)) {
+            this.allTracks.push(item);
+            knownIds.add(item.id);
+            added = true;
+          }
+        }
+        if (added) this.recomputeBackgrounds();
+
         this.state.queue = [...this.state.queue, ...fresh];
         this.state.queueIndex += 1;
         this.playedIndices.add(this.state.queueIndex);

@@ -856,9 +856,11 @@
 }
 
 .mp-lyrics-box {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scroll-behavior: smooth;
   display: flex;
   flex-direction: column;
   gap: 14px;

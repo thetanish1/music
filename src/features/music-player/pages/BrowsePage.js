@@ -8,24 +8,38 @@ export async function renderBrowsePage(container) {
   const provider = getMusicProvider();
   const { genres, newReleases, charts } = await provider.browse();
 
-  let selectedGenre = null;
+  let selectedIndustry = null;
+  let industryTracks = charts;
+
+  const loadIndustry = async (industryId) => {
+    selectedIndustry = industryId;
+    if (!industryId) {
+      industryTracks = charts;
+      renderContent();
+      return;
+    }
+    if (typeof provider.getIndustryTracks === 'function') {
+      industryTracks = await provider.getIndustryTracks(industryId);
+    } else {
+      industryTracks = charts.filter(t => t.genre === industryId);
+    }
+    renderContent();
+  };
 
   const renderContent = () => {
-    const filteredCharts = selectedGenre
-      ? charts.filter(t => t.genre === selectedGenre)
-      : charts;
+    const selectedLabel = genres.find(g => g.id === selectedIndustry)?.name || 'Top Industry Charts';
 
     container.innerHTML = `
       <h1 class="mp-page-title">Browse</h1>
 
       <section class="mp-section">
         <div class="mp-section-header">
-          <h2 class="mp-section-title">Genres &amp; Moods</h2>
-          ${selectedGenre ? `<button type="button" class="mp-btn" id="mp-browse-clear-genre">All Genres</button>` : ''}
+          <h2 class="mp-section-title">Music Industries &amp; Genres</h2>
+          ${selectedIndustry ? `<button type="button" class="mp-btn" id="mp-browse-clear-genre">All Industries</button>` : ''}
         </div>
         <div class="mp-genre-grid">
           ${genres.map(g => `
-            <button type="button" class="mp-genre-tile" data-genre="${escapeHtml(g.id)}" style="background:linear-gradient(135deg, ${escapeHtml(g.color)}, #18181b);${selectedGenre === g.id ? 'outline:3px solid var(--mp-text);outline-offset:2px;' : ''}">
+            <button type="button" class="mp-genre-tile" data-genre="${escapeHtml(g.id)}" style="background:linear-gradient(135deg, ${escapeHtml(g.color)}, #18181b);${selectedIndustry === g.id ? 'outline:3px solid var(--mp-text);outline-offset:2px;' : ''}">
               <span>${escapeHtml(g.name)}</span>
             </button>
           `).join('')}
@@ -34,28 +48,25 @@ export async function renderBrowsePage(container) {
 
       <section class="mp-section">
         <div class="mp-section-header">
-          <h2 class="mp-section-title">New Releases</h2>
+          <h2 class="mp-section-title">${escapeHtml(selectedLabel)} (${industryTracks.length})</h2>
         </div>
-        <div class="mp-card-grid" id="mp-browse-releases"></div>
+        <div class="mp-track-list" id="mp-browse-charts"></div>
       </section>
 
       <section class="mp-section">
         <div class="mp-section-header">
-          <h2 class="mp-section-title">${selectedGenre ? `${escapeHtml(selectedGenre)} Charts` : 'Top Charts'}</h2>
+          <h2 class="mp-section-title">New Releases &amp; Albums</h2>
         </div>
-        <div class="mp-track-list" id="mp-browse-charts"></div>
+        <div class="mp-card-grid" id="mp-browse-releases"></div>
       </section>
     `;
 
-    container.querySelector('#mp-browse-clear-genre')?.addEventListener('click', () => {
-      selectedGenre = null;
-      renderContent();
-    });
+    container.querySelector('#mp-browse-clear-genre')?.addEventListener('click', () => loadIndustry(null));
 
     container.querySelectorAll('[data-genre]').forEach(btn => {
       btn.addEventListener('click', () => {
-        selectedGenre = btn.dataset.genre === selectedGenre ? null : btn.dataset.genre;
-        renderContent();
+        const next = btn.dataset.genre === selectedIndustry ? null : btn.dataset.genre;
+        loadIndustry(next);
       });
     });
 
@@ -74,11 +85,11 @@ export async function renderBrowsePage(container) {
     });
 
     const chartsHost = container.querySelector('#mp-browse-charts');
-    if (filteredCharts.length === 0) {
-      chartsHost.innerHTML = `<p style="color:var(--mp-text-muted);">No chart tracks in this category yet.</p>`;
+    if (industryTracks.length === 0) {
+      chartsHost.innerHTML = `<p style="color:var(--mp-text-muted);">No tracks found for this industry yet.</p>`;
     } else {
-      filteredCharts.forEach((t, i) => {
-        chartsHost.appendChild(createTrackRow(t, i, (tr) => playerStore.playTrack(tr, filteredCharts)));
+      industryTracks.forEach((t, i) => {
+        chartsHost.appendChild(createTrackRow(t, i, (tr) => playerStore.playTrack(tr, industryTracks)));
       });
     }
   };

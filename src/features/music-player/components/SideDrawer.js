@@ -180,7 +180,12 @@ export function renderLyricsContent(container) {
   if (activeIndex >= 0 && scrollBox) {
     const activeEl = scrollBox.querySelector(`[data-lyric-idx="${activeIndex}"]`);
     if (activeEl) {
-      scrollBox.scrollTop = Math.max(0, activeEl.offsetTop - scrollBox.clientHeight / 2 + activeEl.clientHeight / 2);
+      const targetTop = Math.max(0, activeEl.offsetTop - scrollBox.clientHeight / 2 + activeEl.clientHeight / 2);
+      if (typeof scrollBox.scrollTo === 'function') {
+        scrollBox.scrollTo({ top: targetTop, behavior: 'smooth' });
+      } else {
+        scrollBox.scrollTop = targetTop;
+      }
     }
   }
 }
@@ -196,7 +201,12 @@ export function patchLyricsActiveLine(container) {
     if (active !== had) {
       el.classList.toggle('active', active);
       if (active && scrollBox) {
-        scrollBox.scrollTop = Math.max(0, el.offsetTop - scrollBox.clientHeight / 2 + el.clientHeight / 2);
+        const targetTop = Math.max(0, el.offsetTop - scrollBox.clientHeight / 2 + el.clientHeight / 2);
+        if (typeof scrollBox.scrollTo === 'function') {
+          scrollBox.scrollTo({ top: targetTop, behavior: 'smooth' });
+        } else {
+          scrollBox.scrollTop = targetTop;
+        }
       }
     }
   });
