@@ -1,11 +1,11 @@
 import { PLAYER_BRAND } from '../constants/branding.js';
-import { LocalLibraryProvider } from './LocalLibraryProvider.js';
+import { LiveCatalogProvider } from './LiveCatalogProvider.js';
 import { JamendoProvider } from './JamendoProvider.js';
 
 let activeProvider = null;
 
 /**
- * Returns the active MusicProvider implementation (LocalLibraryProvider or feature-flagged JamendoProvider).
+ * Returns the active MusicProvider implementation (LiveCatalogProvider or feature-flagged JamendoProvider).
  * @returns {import('./MusicProvider.js').MusicProvider}
  */
 export function getMusicProvider() {
@@ -14,7 +14,7 @@ export function getMusicProvider() {
   if (PLAYER_BRAND.enableJamendo && PLAYER_BRAND.jamendoClientId) {
     activeProvider = new JamendoProvider(PLAYER_BRAND.jamendoClientId);
   } else {
-    activeProvider = new LocalLibraryProvider();
+    activeProvider = new LiveCatalogProvider();
   }
   return activeProvider;
 }

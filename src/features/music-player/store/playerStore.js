@@ -3,6 +3,7 @@ import { mpAudioEngine } from '../services/audioEngine.js';
 import { playerPersistence, DEFAULT_SETTINGS, EQ_PRESETS } from '../services/persistence.js';
 import { offlineCache } from '../services/offlineCache.js';
 import { resolveTrackLyrics } from '../services/lrcParser.js';
+import { lyricsService } from '../../../services/lyricsService.js';
 import { extractPaletteFromArtwork } from '../services/colorExtractor.js';
 import backgroundsManifest from '../data/backgrounds.manifest.json' with { type: 'json' };
 import { assignBackgrounds } from '../backgrounds/assignBackgrounds.js';
@@ -122,17 +123,17 @@ class MusicPlayerStore extends EventTarget {
       this.state.playlists = [
         {
           id: 'pl-late-night',
-          title: 'Late Night Vibes',
-          description: 'Atmospheric electronic and ambient essentials.',
-          trackIds: tracks.slice(0, 5).map(t => t.id),
+          title: 'Trending & Romance',
+          description: 'Top Hindi romantic & trending hits.',
+          trackIds: tracks.slice(0, 6).map(t => t.id),
           createdAt: now,
           updatedAt: now
         },
         {
-          id: 'pl-acoustic-focus',
-          title: 'Acoustic & Piano',
-          description: 'Warm acoustic strings and felt piano.',
-          trackIds: tracks.filter(t => ['Indie Acoustic', 'Modern Classical'].includes(t.genre)).map(t => t.id),
+          id: 'pl-kk-punjabi',
+          title: 'KK & Punjabi Hits',
+          description: 'Evergreen KK melodies and Punjabi beats.',
+          trackIds: tracks.filter(t => ['KK Evergreen', 'Punjabi'].includes(t.genre)).slice(0, 8).map(t => t.id),
           createdAt: now,
           updatedAt: now
         }
@@ -160,6 +161,8 @@ class MusicPlayerStore extends EventTarget {
         this.state.duration = resumedTrack.duration || 0;
         this.state.progress = this.state.duration > 0 ? (this.state.currentTime / this.state.duration) * 100 : 0;
         this.state.lyrics = resolveTrackLyrics(resumedTrack);
+        this.loadDynamicLyrics(resumedTrack);
+        this.ensureTrackStream(resumedTrack);
         await mpAudioEngine.loadAndPlay(resumedTrack, {
           startPosition: this.state.currentTime,
           autoplay: false
@@ -167,11 +170,13 @@ class MusicPlayerStore extends EventTarget {
         this.updateArtworkPalette(resumedTrack);
       }
     } else if (tracks.length > 0) {
-      this.state.queue = tracks.slice(0, 8);
+      this.state.queue = tracks.slice(0, 12);
       this.state.queueIndex = 0;
       this.state.currentTrack = this.state.queue[0];
       this.state.duration = this.state.currentTrack.duration || 0;
       this.state.lyrics = resolveTrackLyrics(this.state.currentTrack);
+      this.loadDynamicLyrics(this.state.currentTrack);
+      this.ensureTrackStream(this.state.currentTrack);
       await mpAudioEngine.loadAndPlay(this.state.currentTrack, { autoplay: false });
       this.updateArtworkPalette(this.state.currentTrack);
     }
@@ -191,6 +196,7 @@ class MusicPlayerStore extends EventTarget {
       this.state.currentTrack = track;
       this.state.duration = track.duration || 0;
       this.state.lyrics = resolveTrackLyrics(track);
+      this.loadDynamicLyrics(track);
       this.state.autoplayBlocked = false;
       this.state.errorBanner = null;
       this.updateArtworkPalette(track);
@@ -307,10 +313,38 @@ class MusicPlayerStore extends EventTarget {
     playerPersistence.savePlayCounts(counts);
   }
 
+  async ensureTrackStream(track) {
+    if (!track) return '';
+    if (track.audioUrl) return track.audioUrl;
+    const url = await getMusicProvider().getTrackStream(track);
+    if (url) track.audioUrl = url;
+    return url || '';
+  }
+
+  async loadDynamicLyrics(track) {
+    if (!track || track.lrcLyrics || track.plainLyrics) return;
+    try {
+      const res = await lyricsService.getLyricsForTrack(track);
+      if (this.state.currentTrack?.id !== track.id) return;
+      if (res?.lines?.length > 0 && !(res.lines.length === 3 && res.lines[2].text.includes('not available'))) {
+        this.state.lyrics = {
+          mode: res.isSynced ? 'synced' : 'plain',
+          lines: res.lines
+        };
+        this.emitState(['lyrics']);
+      }
+    } catch {
+      // Non-fatal fallback
+    }
+  }
+
   preloadNextTrack() {
     const nextIdx = this.state.queueIndex + 1;
     if (nextIdx >= 0 && nextIdx < this.state.queue.length) {
-      mpAudioEngine.preloadNext(this.state.queue[nextIdx]);
+      const nextTrack = this.state.queue[nextIdx];
+      this.ensureTrackStream(nextTrack).then(() => {
+        mpAudioEngine.preloadNext(nextTrack);
+      });
       this.cacheNextBackgroundOffline();
     }
   }
@@ -328,8 +362,21 @@ class MusicPlayerStore extends EventTarget {
 
   async playTrack(track, newQueue = null, { useCrossfade = false } = {}) {
     if (!track) return;
-    const resolvedUrl = await getMusicProvider().getTrackStream(track);
+    const resolvedUrl = await this.ensureTrackStream(track);
     const trackToPlay = resolvedUrl ? { ...track, audioUrl: resolvedUrl } : track;
+
+    // Register searched/live tracks so queue/history/backgrounds know them
+    const knowList = [...(Array.isArray(newQueue) ? newQueue : []), trackToPlay];
+    const existingIds = new Set(this.allTracks.map(t => t.id));
+    let added = false;
+    for (const item of knowList) {
+      if (item && !existingIds.has(item.id)) {
+        this.allTracks.push(item);
+        existingIds.add(item.id);
+        added = true;
+      }
+    }
+    if (added) this.recomputeBackgrounds();
 
     if (Array.isArray(newQueue) && newQueue.length > 0) {
       const seen = new Set();
@@ -361,18 +408,20 @@ class MusicPlayerStore extends EventTarget {
     }
     this.playedIndices.add(index);
     const track = this.state.queue[index];
+    await this.ensureTrackStream(track);
     this.recordPlayStats(track);
     await mpAudioEngine.loadAndPlay(track, { autoplay: true });
     this.emitState(['queue', 'history']);
   }
 
-  togglePlay() {
+  async togglePlay() {
     if (!this.state.currentTrack && this.allTracks.length > 0) {
       this.playTrack(this.allTracks[0], this.allTracks);
       return;
     }
-    if (mpAudioEngine.activeDeck?.src === '' && this.state.currentTrack) {
-      mpAudioEngine.loadAndPlay(this.state.currentTrack, {
+    if (this.state.currentTrack && (!this.state.currentTrack.audioUrl || !mpAudioEngine.activeDeck?.src)) {
+      await this.ensureTrackStream(this.state.currentTrack);
+      await mpAudioEngine.loadAndPlay(this.state.currentTrack, {
         startPosition: this.state.currentTime,
         autoplay: true
       });
@@ -405,6 +454,7 @@ class MusicPlayerStore extends EventTarget {
       this.state.playingNextCount = Math.max(0, this.state.playingNextCount - 1);
       this.playedIndices.add(res.index);
       const track = this.state.queue[res.index];
+      await this.ensureTrackStream(track);
       this.recordPlayStats(track);
       await mpAudioEngine.loadAndPlay(track, { autoplay: true, useCrossfade });
       this.emitState(['queue', 'history']);
@@ -420,6 +470,7 @@ class MusicPlayerStore extends EventTarget {
         this.state.queueIndex += 1;
         this.playedIndices.add(this.state.queueIndex);
         const track = this.state.queue[this.state.queueIndex];
+        await this.ensureTrackStream(track);
         this.recordPlayStats(track);
         await mpAudioEngine.loadAndPlay(track, { autoplay: true, useCrossfade });
         this.emitState(['queue', 'history']);
@@ -445,6 +496,7 @@ class MusicPlayerStore extends EventTarget {
     if (res.type === 'play' && this.state.queue[res.index]) {
       this.state.queueIndex = res.index;
       const track = this.state.queue[res.index];
+      await this.ensureTrackStream(track);
       this.recordPlayStats(track);
       await mpAudioEngine.loadAndPlay(track, { autoplay: true });
       this.emitState(['queue', 'history']);
@@ -724,15 +776,18 @@ class MusicPlayerStore extends EventTarget {
   }
 
   async warmCoverColors(tracks) {
+    const subset = (tracks || []).slice(0, 12);
     const updated = { ...this.state.coverColors };
     let changed = false;
-    for (const t of tracks) {
-      const col = await getTrackCoverColor(t);
-      if (col && updated[t.id] !== col) {
-        updated[t.id] = col;
-        changed = true;
-      }
-    }
+    await Promise.allSettled(
+      subset.map(async (t) => {
+        const col = await getTrackCoverColor(t);
+        if (col && updated[t.id] !== col) {
+          updated[t.id] = col;
+          changed = true;
+        }
+      })
+    );
     if (changed) {
       this.state.coverColors = updated;
       this.recomputeBackgrounds();

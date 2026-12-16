@@ -32,7 +32,7 @@ try {
   page.on('pageerror', e => pageErrors.push(e.message));
   page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
 
-  await page.goto('http://localhost:4176/#/music', { waitUntil: 'networkidle' });
+  await page.goto('http://localhost:4176/#/music', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#mp-apple-shell');
 
   // Open Fullscreen Now Playing and step through 6 distinct songs capturing screenshots

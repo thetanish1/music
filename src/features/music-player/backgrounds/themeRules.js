@@ -107,6 +107,48 @@ export const THEME_RULES = {
     targetBrightness: 0.58,
     targetEnergy: 0.26
   },
+  'arijit & romantic': {
+    preferredTags: ['warm', 'sunset', 'dreamy', 'romantic'],
+    preferredTime: ['sunset', 'night'],
+    preferredWarmth: 'warm',
+    targetBrightness: 0.5,
+    targetEnergy: 0.45
+  },
+  'kk evergreen': {
+    preferredTags: ['warm', 'calm', 'sunset', 'dreamy'],
+    preferredTime: ['sunset', 'night'],
+    preferredWarmth: 'warm',
+    targetBrightness: 0.5,
+    targetEnergy: 0.5
+  },
+  punjabi: {
+    preferredTags: ['energetic', 'vibrant', 'night', 'warm'],
+    preferredTime: ['night', 'sunset'],
+    preferredWarmth: 'warm',
+    targetBrightness: 0.44,
+    targetEnergy: 0.85
+  },
+  'hindi lofi': {
+    preferredTags: ['calm', 'warm', 'dreamy', 'sunset', 'night'],
+    preferredTime: ['sunset', 'night'],
+    preferredWarmth: 'warm',
+    targetBrightness: 0.42,
+    targetEnergy: 0.3
+  },
+  sufi: {
+    preferredTags: ['calm', 'warm', 'dreamy', 'night'],
+    preferredTime: ['night', 'sunset'],
+    preferredWarmth: 'warm',
+    targetBrightness: 0.45,
+    targetEnergy: 0.38
+  },
+  trending: {
+    preferredTags: ['vibrant', 'energetic', 'sunset', 'warm'],
+    preferredTime: ['sunset', 'night'],
+    preferredWarmth: 'warm',
+    targetBrightness: 0.5,
+    targetEnergy: 0.72
+  },
   default: {
     preferredTags: ['calm', 'warm', 'dreamy'],
     preferredTime: ['sunset', 'day'],

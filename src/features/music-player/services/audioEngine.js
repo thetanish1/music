@@ -258,12 +258,14 @@ export class DualDeckAudioEngine extends EventTarget {
     this.retryCount = 0;
     this.crossfadeTriggeredForTrackId = null;
 
-    if (targetDeck.src !== track.audioUrl) {
-      targetDeck.src = track.audioUrl || '';
+    if (targetDeck.src !== (track.audioUrl || '') && track.audioUrl) {
+      targetDeck.src = track.audioUrl;
       targetDeck.load();
     }
     targetDeck.playbackRate = this.playbackRate;
-    targetDeck.currentTime = startPosition > 0 ? startPosition : 0;
+    if (track.audioUrl) {
+      targetDeck.currentTime = startPosition > 0 ? startPosition : 0;
+    }
 
     if (!this.graphInitialized) {
       targetDeck.volume = this.isMuted ? 0 : this.volume;
@@ -280,6 +282,12 @@ export class DualDeckAudioEngine extends EventTarget {
     this.emit('track-change', { track });
 
     if (autoplay) {
+      if (!track.audioUrl) {
+        this.isPlaying = false;
+        this.emit('state-change', { isPlaying: false });
+        this.emit('error', { track, message: `Stream unavailable for "${track.title}".` });
+        return;
+      }
       try {
         await targetDeck.play();
         if (shouldCrossfade && this.graphInitialized) {

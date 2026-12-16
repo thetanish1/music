@@ -10,7 +10,13 @@ const shotDir = path.resolve('docs/screenshots');
 fs.mkdirSync(shotDir, { recursive: true });
 
 const srv = spawn('cmd.exe', ['/c', 'npx vite preview --port 4175 --strictPort'], { stdio: 'ignore', windowsHide: true });
-await new Promise(r => setTimeout(r, 2000));
+for (let tries = 0; tries < 25; tries++) {
+  try {
+    const r = await fetch('http://localhost:4175/');
+    if (r.ok) break;
+  } catch {}
+  await new Promise(r => setTimeout(r, 400));
+}
 
 let browser;
 try {
@@ -30,12 +36,12 @@ try {
     if (msg.type() === 'error') consoleErrors.push(msg.text());
   });
 
-  await page.goto('http://localhost:4175/#/music', { waitUntil: 'networkidle' });
+  await page.goto('http://localhost:4175/#/music', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#mp-apple-shell');
 
   // 1. Play & Pause
   await page.click('#mp-bar-play');
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(2200);
   const title1 = await page.textContent('#mp-bar-title');
 
   // 2. Seek
@@ -47,7 +53,7 @@ try {
 
   // 3. Next & Prev
   await page.click('#mp-bar-next');
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(1800);
   const titleAfterNext = await page.textContent('#mp-bar-title');
 
   // 4. Queue open & reorder
@@ -68,7 +74,7 @@ try {
 
   // 6. Lyrics sync + tap line to seek
   await page.click('#mp-bar-lyrics');
-  await page.waitForSelector('.mp-lyric-line');
+  await page.waitForSelector('.mp-lyric-line', { timeout: 6000 });
   const lyricLineCount = await page.locator('.mp-lyric-line').count();
   await page.locator('.mp-lyric-line').nth(2).click();
   await page.waitForTimeout(250);
@@ -87,8 +93,8 @@ try {
   // 8. Search
   await page.keyboard.press('/');
   await page.waitForSelector('#mp-search-input');
-  await page.fill('#mp-search-input', 'Luna');
-  await page.waitForTimeout(350);
+  await page.fill('#mp-search-input', 'Arijit');
+  await page.waitForSelector('#mp-search-songs .mp-track-row', { timeout: 6000 });
   const searchSongsCount = await page.locator('#mp-search-songs .mp-track-row').count();
 
   // 9. Create Playlist
@@ -106,7 +112,7 @@ try {
   await page.keyboard.press('Escape');
 
   // 11. Resume after refresh
-  await page.reload({ waitUntil: 'networkidle' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#mp-apple-shell');
   const resumedTitle = await page.textContent('#mp-bar-title');
 
