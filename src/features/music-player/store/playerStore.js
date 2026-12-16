@@ -116,8 +116,22 @@ class MusicPlayerStore extends EventTarget {
       ? saved.playback.manualQueueIds.length
       : 0;
 
+    const curatedPlaylists = typeof provider.getCuratedPlaylists === 'function'
+      ? provider.getCuratedPlaylists(Date.now())
+      : [];
+
     if (Array.isArray(saved.playlists) && saved.playlists.length > 0) {
-      this.state.playlists = saved.playlists;
+      const existingIds = new Set(saved.playlists.map(p => p.id));
+      const missingCurated = curatedPlaylists.filter(p => !existingIds.has(p.id));
+      this.state.playlists = missingCurated.length > 0
+        ? [...saved.playlists, ...missingCurated]
+        : saved.playlists;
+      if (missingCurated.length > 0) {
+        playerPersistence.savePlaylists(this.state.playlists);
+      }
+    } else if (curatedPlaylists.length > 0) {
+      this.state.playlists = curatedPlaylists;
+      playerPersistence.savePlaylists(this.state.playlists);
     } else {
       const now = Date.now();
       this.state.playlists = [
