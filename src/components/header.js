@@ -3,6 +3,15 @@ import { storage } from '../services/storage.js';
 
 export function renderHeader(container, onSearch, onSelectTheme) {
   container.innerHTML = `
+    <!-- Mobile Sidebar Drawer Toggle -->
+    <button class="spatial-icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" title="Menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+
     <!-- Brand -->
     <div class="header-brand" id="brand-home-btn" title="Back to Explore">
       <div class="brand-icon">
@@ -28,6 +37,7 @@ export function renderHeader(container, onSearch, onSelectTheme) {
         <input 
           type="text" 
           id="global-search-input" 
+          aria-label="Search songs, artists, albums, or paste YouTube link"
           placeholder="Search any song, artist, album, or paste YouTube link..." 
           autocomplete="off"
         />
@@ -42,7 +52,7 @@ export function renderHeader(container, onSearch, onSelectTheme) {
     <!-- Header Right Actions -->
     <div class="header-actions">
       <!-- Quick Play YouTube / Direct URL -->
-      <button class="spatial-btn" id="quick-url-btn" title="Stream any YouTube or Audio Link">
+      <button class="spatial-btn" id="quick-url-btn" aria-label="Stream any YouTube or Audio Link" title="Stream any YouTube or Audio Link">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
           <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
@@ -52,7 +62,7 @@ export function renderHeader(container, onSearch, onSelectTheme) {
 
       <!-- Spatial Theme Selector -->
       <div class="theme-dropdown">
-        <button class="spatial-icon-btn" id="theme-btn" title="Change Spatial Environment Theme">
+        <button class="spatial-icon-btn" id="theme-btn" aria-label="Change Spatial Environment Theme" title="Change Spatial Environment Theme">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2"></path>
@@ -68,7 +78,7 @@ export function renderHeader(container, onSearch, onSelectTheme) {
       </div>
 
       <!-- Fullscreen Toggle Button -->
-      <button class="spatial-btn" id="header-fullscreen-btn" title="Toggle Fullscreen Mode (F)">
+      <button class="spatial-btn" id="header-fullscreen-btn" aria-label="Toggle Fullscreen Mode" title="Toggle Fullscreen Mode (F)">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="header-fs-icon">
           <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
         </svg>
@@ -76,7 +86,7 @@ export function renderHeader(container, onSearch, onSelectTheme) {
       </button>
 
       <!-- Spatial Soundstage Toggle -->
-      <button class="spatial-icon-btn" id="nav-stage-quick-btn" title="Open 3D Spatial Stage">
+      <button class="spatial-icon-btn" id="nav-stage-quick-btn" aria-label="Open 3D Spatial Stage" title="Open 3D Spatial Stage">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
           <polyline points="3.29 7 12 12 20.71 7"></polyline>
@@ -161,4 +171,12 @@ export function renderHeader(container, onSearch, onSelectTheme) {
   container.querySelector('#nav-stage-quick-btn').addEventListener('click', () => {
     window.switchView('stage');
   });
+
+  const mobileMenuBtn = container.querySelector('#mobile-menu-btn');
+  if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener('click', () => {
+      const sb = document.getElementById('spatial-sidebar');
+      if (sb) sb.classList.toggle('mobile-open');
+    });
+  }
 }

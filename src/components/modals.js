@@ -5,11 +5,49 @@ import { musicEngine } from '../services/musicEngine.js';
 
 export function setupModalHelpers() {
   const modalContainer = document.getElementById('modal-container');
+  let lastFocusedElement = null;
 
   // Close helper
   function closeModal() {
     modalContainer.innerHTML = '';
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+      try { lastFocusedElement.focus(); } catch (e) {}
+    }
+    lastFocusedElement = null;
   }
+
+  function bindModalAccessibility() {
+    lastFocusedElement = document.activeElement;
+    const card = modalContainer.querySelector('.modal-card');
+    if (card) {
+      card.setAttribute('role', 'dialog');
+      card.setAttribute('aria-modal', 'true');
+    }
+  }
+
+  // Global Escape & focus trap for open modals
+  window.addEventListener('keydown', (e) => {
+    if (!modalContainer || !modalContainer.firstElementChild) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModal();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusables = [...modalContainer.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter(el => !el.disabled && el.offsetParent !== null);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
 
   // 1. Create Playlist Modal
   window.openCreatePlaylistModal = function() {
@@ -18,7 +56,7 @@ export function setupModalHelpers() {
         <div class="modal-card">
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <h3 style="font-size: 1.25rem; font-weight: 700; color: #fff;">Create Playlist</h3>
-            <button class="spatial-icon-btn" id="modal-close-btn" style="width: 32px; height: 32px;">
+            <button class="spatial-icon-btn" id="modal-close-btn" aria-label="Close modal" style="width: 32px; height: 32px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -75,6 +113,7 @@ export function setupModalHelpers() {
       window.showToast(`Playlist "${title}" created`);
     });
 
+    bindModalAccessibility();
     setTimeout(() => titleInput.focus(), 50);
   };
 
@@ -87,7 +126,7 @@ export function setupModalHelpers() {
         <div class="modal-card">
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <h3 style="font-size: 1.25rem; font-weight: 700; color: #fff;">Add to Playlist</h3>
-            <button class="spatial-icon-btn" id="modal-close-btn" style="width: 32px; height: 32px;">
+            <button class="spatial-icon-btn" id="modal-close-btn" aria-label="Close modal" style="width: 32px; height: 32px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -147,6 +186,7 @@ export function setupModalHelpers() {
       });
     });
 
+    bindModalAccessibility();
     modalContainer.querySelector('#modal-new-pl-inline').addEventListener('click', () => {
       closeModal();
       window.openCreatePlaylistModal();
@@ -160,7 +200,7 @@ export function setupModalHelpers() {
         <div class="modal-card">
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <h3 style="font-size: 1.25rem; font-weight: 700; color: #fff;">Play Any Song or Link</h3>
-            <button class="spatial-icon-btn" id="modal-close-btn" style="width: 32px; height: 32px;">
+            <button class="spatial-icon-btn" id="modal-close-btn" aria-label="Close modal" style="width: 32px; height: 32px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -228,6 +268,7 @@ export function setupModalHelpers() {
       }
     });
 
+    bindModalAccessibility();
     setTimeout(() => urlInput.focus(), 50);
   };
 }

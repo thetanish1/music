@@ -23,7 +23,7 @@ export function renderPlayerBar(container, onToggleSidecarTab) {
           <span class="player-badge" id="player-dock-source" style="display: none;"></span>
         </div>
       </div>
-      <button class="player-like-btn" id="player-dock-like-btn" title="Like Track">
+      <button class="player-like-btn" id="player-dock-like-btn" aria-label="Like Track" title="Like Track">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
         </svg>
@@ -34,7 +34,7 @@ export function renderPlayerBar(container, onToggleSidecarTab) {
     <div class="player-controls-container">
       <div class="player-button-row">
         <!-- Shuffle -->
-        <button class="spatial-icon-btn" id="ctrl-shuffle-btn" title="Toggle Shuffle">
+        <button class="spatial-icon-btn" id="ctrl-shuffle-btn" aria-label="Toggle Shuffle" title="Toggle Shuffle">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="16 3 21 3 21 8"></polyline>
             <line x1="4" y1="20" x2="21" y2="3"></line>
@@ -45,7 +45,7 @@ export function renderPlayerBar(container, onToggleSidecarTab) {
         </button>
 
         <!-- Previous -->
-        <button class="spatial-icon-btn" id="ctrl-prev-btn" title="Previous Track">
+        <button class="spatial-icon-btn" id="ctrl-prev-btn" aria-label="Previous Track" title="Previous Track">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="19 20 9 12 19 4 19 20"></polygon>
             <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2.5"></line>
@@ -53,14 +53,14 @@ export function renderPlayerBar(container, onToggleSidecarTab) {
         </button>
 
         <!-- Play / Pause -->
-        <button class="play-pause-btn" id="ctrl-play-pause-btn" title="Play / Pause">
+        <button class="play-pause-btn" id="ctrl-play-pause-btn" aria-label="Play or Pause" title="Play / Pause">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" id="play-pause-icon">
             <polygon points="5 3 19 12 5 21 5 3"></polygon>
           </svg>
         </button>
 
         <!-- Next -->
-        <button class="spatial-icon-btn" id="ctrl-next-btn" title="Next Track">
+        <button class="spatial-icon-btn" id="ctrl-next-btn" aria-label="Next Track" title="Next Track">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="5 4 15 12 5 20 5 4"></polygon>
             <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2.5"></line>
@@ -68,7 +68,7 @@ export function renderPlayerBar(container, onToggleSidecarTab) {
         </button>
 
         <!-- Repeat -->
-        <button class="spatial-icon-btn active" id="ctrl-repeat-btn" title="Toggle Repeat Mode">
+        <button class="spatial-icon-btn active" id="ctrl-repeat-btn" aria-label="Toggle Repeat Mode" title="Toggle Repeat Mode">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="repeat-icon">
             <polyline points="17 1 21 5 17 9"></polyline>
             <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
@@ -101,7 +101,7 @@ export function renderPlayerBar(container, onToggleSidecarTab) {
 
       <!-- Volume -->
       <div class="volume-control-wrap">
-        <button class="spatial-icon-btn" id="volume-mute-btn" style="width: 32px; height: 32px;" title="Mute / Unmute">
+        <button class="spatial-icon-btn" id="volume-mute-btn" aria-label="Mute or Unmute" style="width: 32px; height: 32px;" title="Mute / Unmute">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="volume-icon">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -115,7 +115,7 @@ export function renderPlayerBar(container, onToggleSidecarTab) {
 
       <!-- Sidecar Toggles -->
       <div style="display: flex; gap: 6px;">
-        <button class="spatial-icon-btn" id="btn-toggle-lyrics" title="Show Lyrics">
+        <button class="spatial-icon-btn" id="btn-toggle-lyrics" aria-label="Show Lyrics" title="Show Lyrics">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
@@ -123,7 +123,7 @@ export function renderPlayerBar(container, onToggleSidecarTab) {
           </svg>
         </button>
 
-        <button class="spatial-icon-btn" id="btn-toggle-queue" title="Show Queue">
+        <button class="spatial-icon-btn" id="btn-toggle-queue" aria-label="Show Queue" title="Show Queue">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="8" y1="6" x2="21" y2="6"></line>
             <line x1="8" y1="12" x2="21" y2="12"></line>
@@ -134,7 +134,7 @@ export function renderPlayerBar(container, onToggleSidecarTab) {
           </svg>
         </button>
 
-        <button class="spatial-icon-btn" id="btn-toggle-eq" title="Audio Equalizer & Reverb Room">
+        <button class="spatial-icon-btn" id="btn-toggle-eq" aria-label="Audio Equalizer & Reverb Room" title="Audio Equalizer & Reverb Room">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="4" y1="21" x2="4" y2="14"></line>
             <line x1="4" y1="10" x2="4" y2="3"></line>

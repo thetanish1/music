@@ -91,7 +91,8 @@ window.switchView = function(viewName, data = null) {
     renderPlaylistView(viewContainer, data);
   }
 
-  // Update active sidebar item
+  // Update active sidebar item & close mobile drawer
+  sidebarContainer?.classList.remove('mobile-open');
   renderSidebar(sidebarContainer, (v, plId) => {
     window.switchView(v, plId);
   }, viewName === 'playlist-detail' ? `pl-${data}` : viewName);
@@ -135,8 +136,15 @@ function initApp() {
     renderSidecar(sidecarContainer, tab);
   });
 
-  // 8. Render Sidecar
+  // 8. Render Sidecar (auto-collapse on tablet/mobile so viewport isn't crowded)
   renderSidecar(sidecarContainer, 'queue');
+  const compactMedia = window.matchMedia('(max-width: 1080px)');
+  if (compactMedia.matches) {
+    sidecarContainer.classList.add('hidden');
+  }
+  compactMedia.addEventListener?.('change', (ev) => {
+    sidecarContainer.classList.toggle('hidden', ev.matches);
+  });
 
   // 9. Initial View
   window.switchView('explore');

@@ -108,13 +108,15 @@ body {
 .spatial-app {
   position: relative;
   z-index: 10;
-  height: 100vh;
+  height: 100dvh;
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   padding: 6px 10px 8px 10px;
   gap: 6px;
   max-width: 1920px;
   margin: 0 auto;
+  overflow: hidden;
 }
 
 /* Spatial Top Header */
@@ -132,6 +134,7 @@ body {
 /* Main Content Workspace */
 .spatial-main-container {
   flex: 1;
+  min-height: 0;
   display: flex;
   gap: 8px;
   overflow: hidden;
@@ -224,6 +227,10 @@ body {
   pointer-events: auto;
 }
 
+.youtube-stream-host:not(.visible) .yt-host-bar {
+  display: none;
+}
+
 .yt-host-bar {
   height: 26px;
   padding: 0 10px;
@@ -312,6 +319,13 @@ button {
   outline: none;
   color: inherit;
   transition: var(--transition-smooth);
+}
+
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
 }
 
 .spatial-btn {
@@ -423,4 +437,76 @@ button {
 
 @keyframes toastFadeOut {
   to { opacity: 0; transform: translateY(-10px) scale(0.95); }
+}
+
+/* Tablet & Mobile Responsive Shell */
+@media (max-width: 1080px) {
+  .spatial-sidecar {
+    position: fixed;
+    top: calc(var(--header-height) + 12px);
+    right: 10px;
+    bottom: calc(var(--player-dock-height) + 14px);
+    width: min(300px, calc(100vw - 20px));
+    z-index: 60;
+    background: rgba(14, 18, 32, 0.96);
+  }
+}
+
+@media (max-width: 768px) {
+  .spatial-app {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .spatial-header {
+    padding: 0 8px;
+    gap: 8px;
+  }
+
+  .view-container {
+    padding: 10px;
+  }
+
+  .spatial-sidebar {
+    position: fixed;
+    top: calc(var(--header-height) + 12px);
+    left: 6px;
+    bottom: calc(var(--player-dock-height) + 14px);
+    width: min(250px, calc(100vw - 12px));
+    z-index: 65;
+    background: rgba(14, 18, 32, 0.97);
+    transform: translateX(-115%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .spatial-sidebar.mobile-open {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .spatial-icon-btn,
+  .spatial-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .spatial-sidecar .spatial-icon-btn,
+  .spatial-sidecar .sidecar-tab-btn,
+  .modal-card .spatial-icon-btn,
+  .modal-card .spatial-btn {
+    min-height: 44px;
+  }
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

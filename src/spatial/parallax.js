@@ -2,6 +2,9 @@
 
 class SpatialParallax {
   init() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
     this.bindHoverElements();
 
     // Re-bind when DOM changes (dynamic track grids, playlists, etc.)

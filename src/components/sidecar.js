@@ -56,7 +56,7 @@ export function renderSidecar(container, activeTab = 'queue') {
         <button class="sidecar-tab-btn ${activeTab === 'lyrics' ? 'active' : ''}" data-tab="lyrics">Lyrics</button>
         <button class="sidecar-tab-btn ${activeTab === 'fx' ? 'active' : ''}" data-tab="fx">Spatial FX</button>
       </div>
-      <button class="spatial-icon-btn" id="close-sidecar-btn" style="width: 28px; height: 28px;" title="Hide Panel">
+      <button class="spatial-icon-btn" id="close-sidecar-btn" aria-label="Hide Sidecar Panel" style="width: 28px; height: 28px;" title="Hide Panel">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -153,7 +153,7 @@ function renderQueueTab(contentEl) {
             <div style="font-size: 0.82rem; font-weight: 500; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(track.title)}</div>
             <div style="font-size: 0.72rem; color: var(--text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(track.artist)}</div>
           </div>
-          <button class="remove-queue-btn" data-remove-idx="${currentIndex + 1 + i}" style="color: var(--text-tertiary); cursor: pointer; padding: 4px;">
+          <button class="remove-queue-btn" data-remove-idx="${currentIndex + 1 + i}" aria-label="Remove ${escapeHtml(track.title)} from queue" style="color: var(--text-tertiary); cursor: pointer; padding: 4px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>

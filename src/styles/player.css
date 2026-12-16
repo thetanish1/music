@@ -301,3 +301,49 @@
     font-size: 0.68rem;
   }
 }
+
+@media (max-width: 768px) {
+  .spatial-player-dock {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .player-track-info {
+    gap: 8px;
+  }
+  .player-artwork-wrap {
+    width: 38px;
+    height: 38px;
+  }
+  .player-button-row {
+    gap: 4px;
+  }
+  .play-pause-btn {
+    width: 44px;
+    height: 44px;
+  }
+  #ctrl-shuffle-btn,
+  #ctrl-repeat-btn,
+  #spatial-8d-btn,
+  #btn-toggle-eq,
+  #player-dock-source,
+  .player-scrubber-row {
+    display: none;
+  }
+  .player-actions-container {
+    gap: 4px;
+  }
+  .player-like-btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 440px) {
+  #player-dock-like-btn {
+    display: none;
+  }
+}
