@@ -4,10 +4,32 @@ import { createAlbumCard } from '../components/AlbumCard.js';
 import { createTrackRow } from '../components/TrackRow.js';
 import { iconSvg, escapeHtml } from '../components/icons.js';
 
+const SEARCH_CATEGORIES = [
+  { id: 'dj-mixes', title: 'DJ Mixes', query: 'party', color: '#0ea567', artwork: 'https://i.ytimg.com/vi/qFkNATtc3mc/hqdefault.jpg' },
+  { id: 'bollywood', title: 'Bollywood', query: 'hindi', color: '#d92648', artwork: 'https://i.ytimg.com/vi/BddP6PYo2gs/hqdefault.jpg' },
+  { id: 'punjabi', title: 'Punjabi', query: 'punjabi', color: '#c48d59', artwork: 'https://i.ytimg.com/vi/cWMxCE2HTag/hqdefault.jpg' },
+  { id: 'hits', title: 'Hits', query: 'trending', color: '#eab308', artwork: 'https://i.ytimg.com/vi/4NRXx6U8ABQ/hqdefault.jpg' },
+  { id: 'pop', title: 'Pop', query: 'pop', color: '#ec4899', artwork: 'https://i.ytimg.com/vi/TUVcZfQe-Kw/hqdefault.jpg' },
+  { id: 'hip-hop', title: 'Hip-Hop', query: 'hip-hop', color: '#4f7cff', artwork: 'https://i.ytimg.com/vi/VNs_cCtdbPc/hqdefault.jpg' },
+  { id: 'south-indian', title: 'South Indian', query: 'south-indian', color: '#e68a2e', artwork: 'https://i.ytimg.com/vi/OsU0CGZoV8E/hqdefault.jpg' },
+  { id: 'indie-lofi', title: 'Indie & Lo-Fi', query: 'lofi', color: '#059669', artwork: 'https://i.ytimg.com/vi/gJLVTKhTnog/hqdefault.jpg' },
+  { id: 'retro', title: '90s Retro', query: 'retro', color: '#dc2626', artwork: 'https://i.ytimg.com/vi/bRUzf7LgjLM/hqdefault.jpg' },
+  { id: 'kk', title: 'KK Forever', query: 'kk', color: '#7c3aed', artwork: 'https://i.ytimg.com/vi/bdS6OoH1W2A/hqdefault.jpg' },
+  { id: 'sufi', title: 'Sufi & Soul', query: 'sufi', color: '#0891b2', artwork: 'https://i.ytimg.com/vi/T94PHkuydcw/hqdefault.jpg' },
+  { id: 'workout', title: 'Workout', query: 'workout', color: '#e11d48', artwork: 'https://i.ytimg.com/vi/kXYiU_JCYtU/hqdefault.jpg' }
+];
+
 export async function renderSearchPage(container, initialQuery = '') {
   const provider = getMusicProvider();
+  const allTracks = await provider.getAllTracks();
   let query = String(initialQuery || '');
   let debounceTimer = null;
+
+  const triggerQuery = (val) => {
+    const inp = container.querySelector('#mp-search-input');
+    if (inp) inp.value = val;
+    runSearch(val);
+  };
 
   const runSearch = async (q) => {
     query = q;
@@ -16,29 +38,65 @@ export async function renderSearchPage(container, initialQuery = '') {
 
     const trimmed = q.trim();
     if (!trimmed) {
-      const recents = playerStore.state.recentSearches;
+      const recents = playerStore.state.recentSearches || [];
+      const historyTracks = (playerStore.state.history || [])
+        .map(id => allTracks.find(t => t.id === id))
+        .filter(Boolean);
+
       resultsHost.innerHTML = `
         <section class="mp-section">
           <div class="mp-section-header">
-            <h2 class="mp-section-title">Recent Searches</h2>
-            ${recents.length > 0 ? `<button type="button" class="mp-btn" id="mp-clear-recents">Clear</button>` : ''}
+            <h2 class="mp-section-title">Recently Searched</h2>
+            ${recents.length > 0 ? `<button type="button" class="mp-link-btn" id="mp-clear-recents">Clear</button>` : ''}
           </div>
-          ${recents.length > 0
-            ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">${recents.map(r => `<button type="button" class="mp-btn mp-recent-chip" data-q="${escapeHtml(r)}">${escapeHtml(r)}</button>`).join('')}</div>`
-            : `<p style="color:var(--mp-text-muted);font-size:0.9rem;">Search for songs, artists, albums, genres, or your playlists.</p>`
-          }
+          ${recents.length > 0 ? `
+            <div class="mp-recent-grid">
+              ${recents.map((r, idx) => {
+                const matched = allTracks.find(t =>
+                  t.title.toLowerCase().includes(r.toLowerCase()) ||
+                  t.artist.toLowerCase().includes(r.toLowerCase())
+                ) || historyTracks[idx] || allTracks[idx % Math.max(1, allTracks.length)];
+                return `
+                  <button type="button" class="mp-recent-card mp-recent-chip" data-q="${escapeHtml(r)}">
+                    <img src="${escapeHtml(matched?.artwork || '')}" alt="" loading="lazy" />
+                    <div class="mp-recent-meta">
+                      <div class="mp-recent-title">${escapeHtml(r)}</div>
+                      <div class="mp-recent-sub">${escapeHtml(matched ? `${matched.album || 'Single'} · ${matched.artist}` : 'Recent search')}</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <p style="color:var(--mp-text-muted);font-size:0.9rem;margin:0;">Search for songs, artists, albums, genres, or your playlists.</p>
+          `}
+        </section>
+
+        <section class="mp-section">
+          <div class="mp-section-header">
+            <h2 class="mp-section-title">Browse Categories</h2>
+          </div>
+          <div class="mp-search-cat-grid">
+            ${SEARCH_CATEGORIES.map(cat => `
+              <button type="button" class="mp-search-cat-card" data-cat-query="${escapeHtml(cat.query)}" style="--cat-color:${escapeHtml(cat.color)};">
+                <img class="mp-search-cat-art" src="${escapeHtml(cat.artwork)}" alt="" loading="lazy" />
+                <div class="mp-search-cat-tint"></div>
+                <span class="mp-search-cat-label">${escapeHtml(cat.title)}</span>
+              </button>
+            `).join('')}
+          </div>
         </section>
       `;
+
       resultsHost.querySelector('#mp-clear-recents')?.addEventListener('click', () => {
         playerStore.clearRecentSearches();
         runSearch('');
       });
       resultsHost.querySelectorAll('.mp-recent-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const inp = container.querySelector('#mp-search-input');
-          if (inp) inp.value = btn.dataset.q;
-          runSearch(btn.dataset.q);
-        });
+        btn.addEventListener('click', () => triggerQuery(btn.dataset.q));
+      });
+      resultsHost.querySelectorAll('.mp-search-cat-card').forEach(btn => {
+        btn.addEventListener('click', () => triggerQuery(btn.dataset.catQuery));
       });
       return;
     }
@@ -57,25 +115,86 @@ export async function renderSearchPage(container, initialQuery = '') {
       return;
     }
 
+    // Build Top Results (up to 6 cards: top artist, top playlist, top songs)
+    const topItems = [];
+    if (artists[0]) {
+      topItems.push({
+        kind: 'artist',
+        id: artists[0].id,
+        title: artists[0].name,
+        sub: 'Artist',
+        artwork: artists[0].artwork,
+        circle: true
+      });
+    }
+    if (matchedPlaylists[0]) {
+      const plTracks = playerStore.getPlaylistTracks(matchedPlaylists[0]);
+      topItems.push({
+        kind: 'playlist',
+        id: matchedPlaylists[0].id,
+        title: matchedPlaylists[0].title,
+        sub: `Playlist · ${plTracks.length} songs`,
+        artwork: plTracks[0]?.artwork || '',
+        circle: false
+      });
+    }
+    for (const t of tracks.slice(0, Math.max(0, 6 - topItems.length))) {
+      topItems.push({
+        kind: 'track',
+        track: t,
+        title: t.title,
+        sub: `Song · ${t.artist}`,
+        artwork: t.artwork,
+        circle: false
+      });
+    }
+
     resultsHost.innerHTML = `
+      ${topItems.length > 0 ? `
+        <section class="mp-section">
+          <h2 class="mp-section-title" style="margin-bottom:14px;">Top Results &rsaquo;</h2>
+          <div class="mp-top-results-grid" id="mp-search-top-results">
+            ${topItems.map((item, idx) => `
+              <button type="button" class="mp-top-result-card" data-top-idx="${idx}">
+                <img class="${item.circle ? 'mp-top-art-circle' : 'mp-top-art-square'}" src="${escapeHtml(item.artwork)}" alt="" loading="lazy" />
+                <div class="mp-top-meta">
+                  <div class="mp-top-title">${escapeHtml(item.title)}</div>
+                  <div class="mp-top-sub">${escapeHtml(item.sub)}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
+
+      ${artists.length > 0 ? `
+        <section class="mp-section">
+          <h2 class="mp-section-title" style="margin-bottom:14px;">Artists &rsaquo; (${artists.length})</h2>
+          <div class="mp-artist-circle-row" id="mp-search-artists">
+            ${artists.slice(0, 12).map(a => `
+              <button type="button" class="mp-artist-circle-card" data-art-id="${escapeHtml(a.id)}">
+                <img src="${escapeHtml(a.artwork)}" alt="${escapeHtml(a.name)}" loading="lazy" />
+                <span>${escapeHtml(a.name)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
+
       ${tracks.length > 0 ? `
         <section class="mp-section">
           <h2 class="mp-section-title" style="margin-bottom:12px;">Songs (${tracks.length})</h2>
           <div class="mp-track-list" id="mp-search-songs"></div>
         </section>
       ` : ''}
-      ${artists.length > 0 ? `
-        <section class="mp-section">
-          <h2 class="mp-section-title" style="margin-bottom:12px;">Artists (${artists.length})</h2>
-          <div class="mp-card-grid" id="mp-search-artists"></div>
-        </section>
-      ` : ''}
+
       ${albums.length > 0 ? `
         <section class="mp-section">
           <h2 class="mp-section-title" style="margin-bottom:12px;">Albums (${albums.length})</h2>
           <div class="mp-card-grid" id="mp-search-albums"></div>
         </section>
       ` : ''}
+
       ${matchedPlaylists.length > 0 ? `
         <section class="mp-section">
           <h2 class="mp-section-title" style="margin-bottom:12px;">Playlists (${matchedPlaylists.length})</h2>
@@ -83,6 +202,24 @@ export async function renderSearchPage(container, initialQuery = '') {
         </section>
       ` : ''}
     `;
+
+    resultsHost.querySelectorAll('.mp-top-result-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = topItems[Number(btn.dataset.topIdx)];
+        if (!item) return;
+        playerStore.addRecentSearch(trimmed);
+        if (item.kind === 'artist') playerStore.navigate('artist', item.id);
+        else if (item.kind === 'playlist') playerStore.navigate('playlist', item.id);
+        else if (item.kind === 'track') playerStore.playTrack(item.track, tracks);
+      });
+    });
+
+    resultsHost.querySelectorAll('.mp-artist-circle-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playerStore.addRecentSearch(trimmed);
+        playerStore.navigate('artist', btn.dataset.artId);
+      });
+    });
 
     const songHost = resultsHost.querySelector('#mp-search-songs');
     if (songHost) {
@@ -92,16 +229,6 @@ export async function renderSearchPage(container, initialQuery = '') {
           playerStore.playTrack(tr, tracks);
         }));
       });
-    }
-
-    const artHost = resultsHost.querySelector('#mp-search-artists');
-    if (artHost) {
-      artists.forEach(a => artHost.appendChild(createAlbumCard({
-        title: a.name,
-        subtitle: a.genre,
-        artwork: a.artwork,
-        onOpen: () => playerStore.navigate('artist', a.id)
-      })));
     }
 
     const albHost = resultsHost.querySelector('#mp-search-albums');
@@ -129,17 +256,17 @@ export async function renderSearchPage(container, initialQuery = '') {
   };
 
   container.innerHTML = `
-    <h1 class="mp-page-title">Search</h1>
-    <div style="position:relative;margin-bottom:24px;max-width:560px;">
-      <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mp-text-muted);display:flex;">${iconSvg('search', 18)}</span>
-      <input
-        id="mp-search-input"
-        type="search"
-        value="${escapeHtml(query)}"
-        placeholder="Artists, Songs, Lyrics, and More"
-        aria-label="Search library"
-        style="width:100%;padding:12px 14px 12px 42px;border-radius:12px;border:1px solid var(--mp-border-strong);background:var(--mp-bg-elevated);color:var(--mp-text);font-size:0.98rem;"
-      />
+    <div class="mp-search-bar-wrap">
+      <div class="mp-search-pill">
+        <span class="mp-search-pill-icon">${iconSvg('search', 17)}</span>
+        <input
+          id="mp-search-input"
+          type="search"
+          value="${escapeHtml(query)}"
+          placeholder="Search"
+          aria-label="Search library"
+        />
+      </div>
     </div>
     <div id="mp-search-results"></div>
   `;
@@ -147,16 +274,12 @@ export async function renderSearchPage(container, initialQuery = '') {
   const input = container.querySelector('#mp-search-input');
   input?.addEventListener('input', (e) => {
     clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => runSearch(e.target.value), 180);
+    debounceTimer = setTimeout(() => runSearch(e.target.value), 160);
   });
-
   input?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      playerStore.addRecentSearch(input.value);
+    if (e.key === 'Enter' && input.value.trim()) {
+      playerStore.addRecentSearch(input.value.trim());
       runSearch(input.value);
-    } else if (e.key === 'ArrowDown') {
-      const firstRow = container.querySelector('#mp-search-results .mp-track-row, #mp-search-results .mp-card');
-      firstRow?.focus();
     }
   });
 

@@ -25,19 +25,23 @@
   --mp-radius-xl: 22px;
   --mp-radius-full: 9999px;
 
-  /* Material & Motion */
-  --mp-blur: 28px;
+  /* Material & Motion (iOS 27 Liquid Glass) */
+  --mp-blur: 36px;
   --mp-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --mp-dur-fast: 160ms;
   --mp-dur-med: 280ms;
   --mp-dur-slow: 420ms;
 
   /* Light Theme Defaults */
-  --mp-bg: #ffffff;
-  --mp-bg-elevated: #f5f5f7;
-  --mp-bg-card: #ffffff;
-  --mp-glass: rgba(249, 249, 251, 0.84);
-  --mp-glass-strong: rgba(255, 255, 255, 0.92);
+  --mp-bg: #f4f5f8;
+  --mp-bg-elevated: rgba(255, 255, 255, 0.78);
+  --mp-bg-card: rgba(255, 255, 255, 0.72);
+  --mp-glass: rgba(255, 255, 255, 0.64);
+  --mp-glass-strong: rgba(255, 255, 255, 0.78);
+  --mp-liquid-pill: rgba(255, 255, 255, 0.72);
+  --mp-liquid-border: rgba(255, 255, 255, 0.58);
+  --mp-liquid-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+  --mp-liquid-shadow: 0 18px 46px rgba(15, 23, 42, 0.14), 0 4px 14px rgba(15, 23, 42, 0.08);
   --mp-border: rgba(0, 0, 0, 0.09);
   --mp-border-strong: rgba(0, 0, 0, 0.16);
   --mp-text: #111114;
@@ -64,12 +68,16 @@
   --mp-accent-hover: #ff475f;
   --mp-accent-soft: rgba(250, 45, 72, 0.18);
 
-  --mp-bg: #000000;
-  --mp-bg-elevated: #1c1c1e;
-  --mp-bg-card: #1c1c1e;
-  --mp-glass: rgba(28, 28, 30, 0.84);
-  --mp-glass-strong: rgba(34, 34, 38, 0.94);
-  --mp-border: rgba(255, 255, 255, 0.11);
+  --mp-bg: #08080b;
+  --mp-bg-elevated: rgba(34, 34, 40, 0.72);
+  --mp-bg-card: rgba(32, 32, 38, 0.66);
+  --mp-glass: rgba(24, 24, 30, 0.64);
+  --mp-glass-strong: rgba(30, 30, 36, 0.78);
+  --mp-liquid-pill: rgba(36, 36, 42, 0.72);
+  --mp-liquid-border: rgba(255, 255, 255, 0.18);
+  --mp-liquid-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  --mp-liquid-shadow: 0 22px 54px rgba(0, 0, 0, 0.55), 0 6px 18px rgba(0, 0, 0, 0.32);
+  --mp-border: rgba(255, 255, 255, 0.12);
   --mp-border-strong: rgba(255, 255, 255, 0.22);
   --mp-text: #f5f5f7;
   --mp-text-secondary: #b4b4bc;
