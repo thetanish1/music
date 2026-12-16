@@ -12,7 +12,7 @@ export function renderLikedView(container) {
     <!-- Liked Hero Header -->
     <div class="explore-hero tilt-card" style="background: linear-gradient(135deg, rgba(88, 28, 135, 0.7) 0%, rgba(15, 23, 42, 0.6) 100%);">
       <div class="hero-glow-blob" style="background: radial-gradient(circle, #ef4444 0%, transparent 70%);"></div>
-      <div style="display: flex; align-items: center; gap: 28px; z-index: 2;">
+      <div style="display: flex; align-items: center; gap: 20px; z-index: 2; flex-wrap: wrap;">
         <div style="width: 140px; height: 140px; border-radius: 20px; background: linear-gradient(135deg, #ef4444 0%, #ec4899 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4); flex-shrink: 0;">
           <svg width="68" height="68" viewBox="0 0 24 24" fill="#ffffff">
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
@@ -71,12 +71,12 @@ export function renderLikedView(container) {
                 <td style="color: var(--text-tertiary);">${escapeHtml(track.album || '-')}</td>
                 <td style="text-align: right; font-family: var(--font-mono);">${formatDuration(track.duration)}</td>
                 <td style="text-align: center;">
-                  <button class="row-unlike-btn" title="Remove from Liked" data-track-id="${track.id}" style="color: #ef4444; padding: 6px;">
+                  <button class="row-unlike-btn" aria-label="Remove ${escapeHtml(track.title)} from Liked" title="Remove from Liked" data-track-id="${track.id}" style="color: #ef4444; padding: 6px;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
                     </svg>
                   </button>
-                  <button class="row-add-pl-btn" title="Add to Playlist" data-track-id="${track.id}" style="color: var(--text-tertiary); padding: 6px;">
+                  <button class="row-add-pl-btn" aria-label="Add ${escapeHtml(track.title)} to Playlist" title="Add to Playlist" data-track-id="${track.id}" style="color: var(--text-tertiary); padding: 6px;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <circle cx="12" cy="12" r="1"></circle>
                       <circle cx="19" cy="12" r="1"></circle>

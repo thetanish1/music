@@ -19,11 +19,12 @@ export function renderPlaylistView(container, playlistId) {
     <!-- Playlist Hero Header -->
     <div class="explore-hero tilt-card">
       <div class="hero-glow-blob"></div>
-      <div style="display: flex; align-items: center; gap: 28px; z-index: 2;">
+      <div style="display: flex; align-items: center; gap: 20px; z-index: 2; flex-wrap: wrap;">
         <img 
-          src="${playlist.cover}" 
+          src="${playlist.cover || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&q=80'}" 
           alt="${escapeHtml(playlist.title)}" 
           style="width: 140px; height: 140px; border-radius: 20px; object-fit: cover; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); flex-shrink: 0;"
+          onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&q=80'"
         />
         <div>
           <div class="hero-badge">Curated Playlist</div>
@@ -77,7 +78,7 @@ export function renderPlaylistView(container, playlistId) {
                 <td style="color: var(--text-tertiary);">${escapeHtml(track.genre || '-')}</td>
                 <td style="text-align: right; font-family: var(--font-mono);">${formatDuration(track.duration)}</td>
                 <td style="text-align: center;">
-                  <button class="remove-pl-track-btn" data-track-id="${track.id}" title="Remove from Playlist" style="color: var(--text-tertiary); padding: 6px;">
+                  <button class="remove-pl-track-btn" data-track-id="${track.id}" aria-label="Remove ${escapeHtml(track.title)} from Playlist" title="Remove from Playlist" style="color: var(--text-tertiary); padding: 6px;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <line x1="18" y1="6" x2="6" y2="18"></line>
                       <line x1="6" y1="6" x2="18" y2="18"></line>

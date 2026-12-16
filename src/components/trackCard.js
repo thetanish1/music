@@ -28,7 +28,7 @@ export function createTrackCard(track, onPlay, onAddPlaylist = null) {
         onerror="if(this.dataset.fallback!=='1'){this.dataset.fallback='1';this.src='${fallbackYt}';}else{this.onerror=null;this.src='https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&q=80';}"
       />
       <div class="track-card-overlay">
-        <button class="track-play-badge" title="Play Track">
+        <button class="track-play-badge" aria-label="Play ${escapeHtml(track.title)}" title="Play Track">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
             <polygon points="5 3 19 12 5 21 5 3"></polygon>
           </svg>
@@ -42,12 +42,12 @@ export function createTrackCard(track, onPlay, onAddPlaylist = null) {
         <span class="source-tag">${sourceBadge}</span>
         <div style="display: flex; align-items: center; gap: 8px;">
           <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-tertiary);">${durationMin}</span>
-          <button class="card-like-btn ${isLiked ? 'liked' : ''}" style="color: ${isLiked ? '#ef4444' : 'var(--text-tertiary)'}; cursor: pointer;">
+          <button class="card-like-btn ${isLiked ? 'liked' : ''}" aria-label="Like ${escapeHtml(track.title)}" title="Like Track" style="color: ${isLiked ? '#ef4444' : 'var(--text-tertiary)'}; cursor: pointer;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
             </svg>
           </button>
-          <button class="card-more-btn" title="Add to Playlist" style="color: var(--text-tertiary); cursor: pointer;">
+          <button class="card-more-btn" aria-label="Add ${escapeHtml(track.title)} to playlist" title="Add to Playlist" style="color: var(--text-tertiary); cursor: pointer;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="1"></circle>
               <circle cx="19" cy="12" r="1"></circle>

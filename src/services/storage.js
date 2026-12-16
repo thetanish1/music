@@ -13,7 +13,7 @@ const DEFAULT_PLAYLISTS = [
     id: 'pl-bollywood-romance',
     title: 'Dil Se Bollywood',
     description: 'Arijit Singh, Mohit Chauhan aur dil ko chhoo lene wale gaane.',
-    cover: 'https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4b/81/fc/4b81fcb4-e409-cf36-7c65-4fa799ca906e/8902894361545.jpg/600x600bb.jpg',
+    cover: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bb/23/ee/bb23eeed-0c35-4f1d-2b11-485622777ae4/8902894353007_cover.jpg/600x600bb.jpg',
     createdAt: Date.now(),
     tracks: []
   },
@@ -21,7 +21,7 @@ const DEFAULT_PLAYLISTS = [
     id: 'pl-hindi-lofi',
     title: 'Midnight Hindi Lofi',
     description: 'Acoustic Bollywood, slow & reverbed peaceful Hindi beats.',
-    cover: 'https://is1-ssl.mzstatic.com/image/thumb/Music/v4/c4/88/3b/c4883b2e-07a8-348d-ce7f-f14d8c728fe0/8902894350327.jpg/600x600bb.jpg',
+    cover: 'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/62/d6/74/62d67432-0670-631f-db6a-d4bac3adae4b/8902894353328_cover.jpg/600x600bb.jpg',
     createdAt: Date.now(),
     tracks: []
   },
@@ -29,11 +29,17 @@ const DEFAULT_PLAYLISTS = [
     id: 'pl-90s-nostalgia',
     title: '90s Evergreen Bollywood',
     description: 'Kumar Sanu, Udit Narayan, Alka Yagnik aur sunehre daur ke nagme.',
-    cover: 'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ee/18/d5/ee18d530-5895-c266-4171-ec57e3f8bebb/886444857416.jpg/600x600bb.jpg',
+    cover: 'https://is1-ssl.mzstatic.com/image/thumb/Music62/v4/46/58/97/465897ed-fe10-e218-4cac-02c69ca36ad0/191773207717.jpg/600x600bb.jpg',
     createdAt: Date.now(),
     tracks: []
   }
 ];
+
+const BROKEN_COVERS = new Set([
+  'https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4b/81/fc/4b81fcb4-e409-cf36-7c65-4fa799ca906e/8902894361545.jpg/600x600bb.jpg',
+  'https://is1-ssl.mzstatic.com/image/thumb/Music/v4/c4/88/3b/c4883b2e-07a8-348d-ce7f-f14d8c728fe0/8902894350327.jpg/600x600bb.jpg',
+  'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ee/18/d5/ee18d530-5895-c266-4171-ec57e3f8bebb/886444857416.jpg/600x600bb.jpg'
+]);
 
 export const storage = {
   // Liked Songs
@@ -76,7 +82,19 @@ export const storage = {
         localStorage.setItem(STORAGE_KEYS.PLAYLISTS, JSON.stringify(DEFAULT_PLAYLISTS));
         return DEFAULT_PLAYLISTS;
       }
-      return JSON.parse(data);
+      const parsed = JSON.parse(data);
+      let healed = false;
+      const fixed = parsed.map((pl, idx) => {
+        if (!pl.cover || BROKEN_COVERS.has(pl.cover)) {
+          healed = true;
+          return { ...pl, cover: DEFAULT_PLAYLISTS[idx % DEFAULT_PLAYLISTS.length].cover };
+        }
+        return pl;
+      });
+      if (healed) {
+        localStorage.setItem(STORAGE_KEYS.PLAYLISTS, JSON.stringify(fixed));
+      }
+      return fixed;
     } catch (e) {
       return DEFAULT_PLAYLISTS;
     }

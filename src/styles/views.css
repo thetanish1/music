@@ -1,4 +1,9 @@
 /* Header Styles */
+.mobile-menu-btn {
+  display: none;
+  flex-shrink: 0;
+}
+
 .header-brand {
   display: flex;
   align-items: center;
@@ -122,6 +127,91 @@
   }
 }
 
+@media (max-width: 768px) {
+  .mobile-menu-btn {
+    display: flex;
+  }
+  .header-brand .brand-text,
+  .header-brand .brand-pill,
+  #header-fullscreen-btn,
+  #nav-stage-quick-btn {
+    display: none;
+  }
+  .header-search-wrap {
+    min-width: 0;
+  }
+  .search-input-box {
+    padding: 6px 12px;
+    min-height: 44px;
+  }
+  .explore-hero {
+    padding: 16px;
+    gap: 14px;
+  }
+  .hero-center-spotlight {
+    max-width: 100%;
+    width: 100%;
+  }
+  .track-card .card-like-btn,
+  .track-card .card-more-btn,
+  .liked-row button,
+  .playlist-track-row button,
+  .remove-queue-btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .track-card-footer {
+    gap: 4px;
+  }
+  .apple-stage-icon-pill,
+  .apple-stage-ctrl-btn,
+  .apple-stage-play-btn,
+  #stage-mute-btn {
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+  .track-play-badge {
+    transform: scale(1);
+  }
+  .track-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .track-table th:nth-child(1),
+  .track-table td:nth-child(1),
+  .track-table th:nth-child(4),
+  .track-table td:nth-child(4) {
+    display: none;
+  }
+  .track-table th,
+  .track-table td {
+    padding: 8px 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 460px) {
+  .spatial-stage-wrap {
+    min-height: 0;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .apple-stage-artwork-wrap {
+    max-width: 110px;
+    max-height: 110px;
+  }
+  .stage-music-card {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+}
+
 .theme-dropdown {
   position: relative;
 }
@@ -204,6 +294,12 @@
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.section-header,
+.track-grid {
+  flex-shrink: 0;
 }
 
 .hero-glow-blob {

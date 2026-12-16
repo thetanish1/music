@@ -58,12 +58,12 @@ export function renderStageView(container) {
               </p>
             </div>
             <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-              <button class="apple-stage-icon-pill ${isLiked ? 'liked' : ''}" id="stage-like-btn" title="Favorite Track">
+              <button class="apple-stage-icon-pill ${isLiked ? 'liked' : ''}" id="stage-like-btn" aria-label="Favorite Track" title="Favorite Track">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                 </svg>
               </button>
-              <button class="apple-stage-icon-pill" id="stage-more-btn" title="Add to Playlist">
+              <button class="apple-stage-icon-pill" id="stage-more-btn" aria-label="Add to Playlist" title="Add to Playlist">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <circle cx="12" cy="12" r="1"></circle>
                   <circle cx="19" cy="12" r="1"></circle>
@@ -87,7 +87,7 @@ export function renderStageView(container) {
 
           <!-- Transport Controls -->
           <div class="apple-stage-controls">
-            <button class="apple-stage-ctrl-btn ${audioEngine.isShuffled ? 'active' : ''}" id="stage-shuffle-btn" title="Shuffle">
+            <button class="apple-stage-ctrl-btn ${audioEngine.isShuffled ? 'active' : ''}" id="stage-shuffle-btn" aria-label="Toggle Shuffle" title="Shuffle">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="16 3 21 3 21 8"></polyline>
                 <line x1="4" y1="20" x2="21" y2="3"></line>
@@ -97,14 +97,14 @@ export function renderStageView(container) {
               </svg>
             </button>
 
-            <button class="apple-stage-ctrl-btn" id="stage-prev-btn" title="Previous">
+            <button class="apple-stage-ctrl-btn" id="stage-prev-btn" aria-label="Previous Track" title="Previous">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="11 19 2 12 11 5 11 19"></polygon>
                 <polygon points="22 19 13 12 22 5 22 19"></polygon>
               </svg>
             </button>
 
-            <button class="apple-stage-play-btn" id="stage-play-btn" title="Play/Pause">
+            <button class="apple-stage-play-btn" id="stage-play-btn" aria-label="Play or Pause" title="Play/Pause">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" id="stage-play-icon">
                 ${audioEngine.isPlaying
                   ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
@@ -112,14 +112,14 @@ export function renderStageView(container) {
               </svg>
             </button>
 
-            <button class="apple-stage-ctrl-btn" id="stage-next-btn" title="Next">
+            <button class="apple-stage-ctrl-btn" id="stage-next-btn" aria-label="Next Track" title="Next">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="13 19 22 12 13 5 13 19"></polygon>
                 <polygon points="2 19 11 12 2 5 2 19"></polygon>
               </svg>
             </button>
 
-            <button class="apple-stage-ctrl-btn ${audioEngine.repeatMode !== REPEAT_MODES.NONE ? 'active' : ''}" id="stage-repeat-btn" title="Repeat">
+            <button class="apple-stage-ctrl-btn ${audioEngine.repeatMode !== REPEAT_MODES.NONE ? 'active' : ''}" id="stage-repeat-btn" aria-label="Toggle Repeat" title="Repeat">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="17 1 21 5 17 9"></polyline>
                 <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
@@ -131,7 +131,7 @@ export function renderStageView(container) {
 
           <!-- Volume Row -->
           <div class="apple-stage-volume">
-            <button id="stage-mute-btn" title="Mute / Unmute" style="color: inherit; display: flex;">
+            <button id="stage-mute-btn" aria-label="Mute or Unmute" title="Mute / Unmute" style="color: inherit; display: flex;">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
               </svg>

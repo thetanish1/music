@@ -100,7 +100,7 @@ export function renderExploreView(container) {
               id="hero-spotlight-art"
               onerror="this.onerror=null;this.src='${fallbackImg}'"
             />
-            <button class="spotlight-play-overlay" id="hero-spotlight-play-btn" title="Play / Pause">
+            <button class="spotlight-play-overlay" id="hero-spotlight-play-btn" aria-label="Play or Pause Current Track" title="Play / Pause">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" id="hero-spotlight-icon">
                 ${audioEngine.isPlaying
                   ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
@@ -121,7 +121,7 @@ export function renderExploreView(container) {
       </div>
 
       <!-- Genre Filter Pills -->
-      <div style="display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; scrollbar-width: none;">
+      <div class="genre-pills-bar" style="display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px; scrollbar-width: none; flex-shrink: 0;">
         ${GENRE_CATEGORIES.map(g => `
           <button class="spatial-btn genre-pill ${activeGenre === g.id ? 'spatial-btn-primary' : ''}" data-genre="${g.id}" style="flex-shrink: 0;">
             <span>${g.name}</span>
