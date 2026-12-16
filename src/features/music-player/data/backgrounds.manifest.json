@@ -1,0 +1,608 @@
+{
+  "generatedAt": "2026-12-16T06:25:09.494Z",
+  "avifSupported": false,
+  "count": 11,
+  "skippedCount": 0,
+  "skipped": [],
+  "photos": [
+    {
+      "id": "bg-01-media_1797402046213_4000",
+      "fileName": "media_1797402046213_4000d5b7.jpg",
+      "hash": "27f2d54df1792e57",
+      "width": 735,
+      "height": 525,
+      "aspectRatio": 1.4,
+      "caption": "Hilltop Guitar Serenade",
+      "excluded": false,
+      "genreHints": [
+        "acoustic",
+        "indie",
+        "pop"
+      ],
+      "tags": [
+        "vibrant",
+        "calm",
+        "day",
+        "bright"
+      ],
+      "mood": "vibrant",
+      "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADwAwCdASoYABEAPt1apkyopSOiMAgBEBuJYgCo9Bueb/ZrA6HD200AAP3PHxxPErtWC14EUGKq1sHqzkIDP2k/i3nvia4pXH66wpAv91Tz33d/eStcEu09LWnsL2PM+HKe3ZWr8VX4gAAA",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-01-media_1797402046213_4000-640.webp",
+          "1080": "music-player/backgrounds/bg-01-media_1797402046213_4000-1080.webp",
+          "1920": "music-player/backgrounds/bg-01-media_1797402046213_4000-1920.webp",
+          "2560": "music-player/backgrounds/bg-01-media_1797402046213_4000-2560.webp"
+        }
+      },
+      "dominantColor": "#7daad3",
+      "palette": [
+        "#7daad3",
+        "#6a7725",
+        "#e6eaf4",
+        "#495817",
+        "#381b15"
+      ],
+      "brightness": 0.554,
+      "saturation": 0.473,
+      "warmth": "neutral",
+      "warmthScore": -0.03,
+      "contrast": 0.509,
+      "busyness": 0.24,
+      "timeOfDay": "day",
+      "autoTags": [
+        "vibrant",
+        "calm"
+      ]
+    },
+    {
+      "id": "bg-02-media_1797402046213_ff21",
+      "fileName": "media_1797402046213_ff21ba51.jpg",
+      "hash": "f22c7194cd159335",
+      "width": 736,
+      "height": 736,
+      "aspectRatio": 1,
+      "caption": "Morning Transit Glow",
+      "excluded": false,
+      "genreHints": [
+        "lofi",
+        "indie",
+        "acoustic",
+        "chill"
+      ],
+      "tags": [
+        "warm",
+        "vibrant",
+        "dreamy",
+        "sunset",
+        "calm",
+        "nostalgic"
+      ],
+      "mood": "warm",
+      "lqip": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAADwBACdASoYABgAPt1mqlEopSOiqAgBEBuJZACsABESsHvTGmA/o6zAospoPIa72IAA/eKS0OZQ/Ogm6PMjiqmfP9wRqvoFhis/Dq2eZUzQDVYITaQ5fR8tZQ9z6d8EkWpRvxwTbrfl2WcJsu8JCQk7XEo1wOMXFIeuYpeIj4nf+HWbmOKMn2gfoGRCPGp5LwkAAA==",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-02-media_1797402046213_ff21-640.webp",
+          "1080": "music-player/backgrounds/bg-02-media_1797402046213_ff21-1080.webp",
+          "1920": "music-player/backgrounds/bg-02-media_1797402046213_ff21-1920.webp",
+          "2560": "music-player/backgrounds/bg-02-media_1797402046213_ff21-2560.webp"
+        }
+      },
+      "dominantColor": "#182929",
+      "palette": [
+        "#182929",
+        "#fbfad8",
+        "#faf9a8",
+        "#677846",
+        "#c6c678"
+      ],
+      "brightness": 0.559,
+      "saturation": 0.388,
+      "warmth": "warm",
+      "warmthScore": 0.188,
+      "contrast": 0.828,
+      "busyness": 0.327,
+      "timeOfDay": "sunset",
+      "autoTags": [
+        "warm",
+        "vibrant",
+        "dreamy"
+      ]
+    },
+    {
+      "id": "bg-03-media_1797402046238_3bdf",
+      "fileName": "media_1797402046238_3bdf5242.jpg",
+      "hash": "0064e674b373c34a",
+      "width": 735,
+      "height": 531,
+      "aspectRatio": 1.384,
+      "caption": "Sunflowers Under Night Rain",
+      "excluded": false,
+      "genreHints": [
+        "romantic",
+        "electronic",
+        "sufi",
+        "lofi"
+      ],
+      "tags": [
+        "dark",
+        "warm",
+        "vibrant",
+        "calm",
+        "moody",
+        "night",
+        "dreamy",
+        "romantic"
+      ],
+      "mood": "dark",
+      "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwBQCdASoYABEAPt1gp04opaMiMBgIARAbiWUAxNgQqgjBVVstoiN2O2dyf0UfS1wPAAD+9XU4IN+evW3dkPh47LlsByXRxpFbc7jE5n/g8u75XPup+DNlE9F4A/T4oAAAAA==",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-03-media_1797402046238_3bdf-640.webp",
+          "1080": "music-player/backgrounds/bg-03-media_1797402046238_3bdf-1080.webp",
+          "1920": "music-player/backgrounds/bg-03-media_1797402046238_3bdf-1920.webp",
+          "2560": "music-player/backgrounds/bg-03-media_1797402046238_3bdf-2560.webp"
+        }
+      },
+      "dominantColor": "#060604",
+      "palette": [
+        "#060604",
+        "#fcfcf9",
+        "#272518",
+        "#b9a698",
+        "#787578"
+      ],
+      "brightness": 0.218,
+      "saturation": 0.315,
+      "warmth": "warm",
+      "warmthScore": 0.063,
+      "contrast": 0.885,
+      "busyness": 0.251,
+      "timeOfDay": "night",
+      "autoTags": [
+        "dark",
+        "warm",
+        "vibrant",
+        "calm",
+        "moody"
+      ]
+    },
+    {
+      "id": "bg-04-media_1797402046244_9531",
+      "fileName": "media_1797402046244_9531f5d5.jpg",
+      "hash": "2c893718dc8d6f5a",
+      "width": 736,
+      "height": 736,
+      "aspectRatio": 1,
+      "caption": "Golden Classroom Sunlight",
+      "excluded": false,
+      "genreHints": [
+        "romantic",
+        "acoustic",
+        "retro"
+      ],
+      "tags": [
+        "dark",
+        "warm",
+        "vibrant",
+        "moody",
+        "night",
+        "sunset",
+        "soft"
+      ],
+      "mood": "dark",
+      "lqip": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAACwBQCdASoYABgAPt1apE2opKMiMBgMARAbiWYAnTlBUB38AIvmk69OF1zl+S9Z2UNx+Q0FoAAA/vRRP5Bs5M7QnC8xl4YPA+LhZEhB3fJapwimjue9fKyY+1t8Y6VFNuAOgmE9AUy1g+zzWcrs6VaxFGaWbH5Ucs5D/e2hQZFpZT+m2jwyKvlm2BwAAA==",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-04-media_1797402046244_9531-640.webp",
+          "1080": "music-player/backgrounds/bg-04-media_1797402046244_9531-1080.webp",
+          "1920": "music-player/backgrounds/bg-04-media_1797402046244_9531-1920.webp",
+          "2560": "music-player/backgrounds/bg-04-media_1797402046244_9531-2560.webp"
+        }
+      },
+      "dominantColor": "#030101",
+      "palette": [
+        "#030101",
+        "#561608",
+        "#88260b",
+        "#fae8b7",
+        "#d77939"
+      ],
+      "brightness": 0.291,
+      "saturation": 0.71,
+      "warmth": "warm",
+      "warmthScore": 0.317,
+      "contrast": 0.81,
+      "busyness": 0.227,
+      "timeOfDay": "night",
+      "autoTags": [
+        "dark",
+        "warm",
+        "vibrant",
+        "moody"
+      ]
+    },
+    {
+      "id": "bg-05-media_1797402046248_ccfd",
+      "fileName": "media_1797402046248_ccfd5a10.jpg",
+      "hash": "4a68216166e383c7",
+      "width": 736,
+      "height": 716,
+      "aspectRatio": 1.028,
+      "caption": "Starlight Campfire Songs",
+      "excluded": false,
+      "genreHints": [
+        "acoustic",
+        "devotional",
+        "classical",
+        "lofi"
+      ],
+      "tags": [
+        "dark",
+        "vibrant",
+        "energetic",
+        "moody",
+        "night",
+        "calm",
+        "warm"
+      ],
+      "mood": "dark",
+      "lqip": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAABQBQCdASoYABcAPt1Yp00opKOiMBgMARAbiWIArABX7+HK6LpFUDVMlj7B5J4oL9tZ9AAA/vaCYLeyiwnsOg4qeTi1qPiR946VPKuyxQ63Q4VY+CFLfa5HvLVqkh7peueQ030BPVsOflSnNrpIm2hDGAKK3yq2u6VYrxOKvhmv8ypbUAA=",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-05-media_1797402046248_ccfd-640.webp",
+          "1080": "music-player/backgrounds/bg-05-media_1797402046248_ccfd-1080.webp",
+          "1920": "music-player/backgrounds/bg-05-media_1797402046248_ccfd-1920.webp",
+          "2560": "music-player/backgrounds/bg-05-media_1797402046248_ccfd-2560.webp"
+        }
+      },
+      "dominantColor": "#162539",
+      "palette": [
+        "#162539",
+        "#494347",
+        "#d78a48",
+        "#667999",
+        "#fed3bc"
+      ],
+      "brightness": 0.273,
+      "saturation": 0.483,
+      "warmth": "neutral",
+      "warmthScore": -0.012,
+      "contrast": 0.65,
+      "busyness": 0.347,
+      "timeOfDay": "night",
+      "autoTags": [
+        "dark",
+        "vibrant",
+        "energetic",
+        "moody"
+      ]
+    },
+    {
+      "id": "bg-06-media_1797402046257_305c",
+      "fileName": "media_1797402046257_305c29d7.jpg",
+      "hash": "17144e3209f664b0",
+      "width": 736,
+      "height": 709,
+      "aspectRatio": 1.038,
+      "caption": "Emerald Meadow Roses",
+      "excluded": false,
+      "genreHints": [
+        "romantic",
+        "classical",
+        "pop",
+        "chill"
+      ],
+      "tags": [
+        "bright",
+        "warm",
+        "vibrant",
+        "energetic",
+        "dreamy",
+        "day"
+      ],
+      "mood": "bright",
+      "lqip": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAAAwBQCdASoYABcAPt1orFEopaQiqAgBEBuJaAAALm3vM+nccBb37HKuwFeKRUpvBIIAcAD+5zaxAbw6mrFBbTTxmA7OZo8B9Y7QoPLXHzlkB9//3DHO/Bovy5U/hJ2kgi8Xj7y3kc7C+Zw+IgZLUwRy2rYnbxXwEAlUPpz6O72xOcXTaNMvZmn71dtFSs18r7HmxbJNS2AAAA==",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-06-media_1797402046257_305c-640.webp",
+          "1080": "music-player/backgrounds/bg-06-media_1797402046257_305c-1080.webp",
+          "1920": "music-player/backgrounds/bg-06-media_1797402046257_305c-1920.webp",
+          "2560": "music-player/backgrounds/bg-06-media_1797402046257_305c-2560.webp"
+        }
+      },
+      "dominantColor": "#d7e787",
+      "palette": [
+        "#d7e787",
+        "#070606",
+        "#fdfdfa",
+        "#b9d567",
+        "#27251a"
+      ],
+      "brightness": 0.661,
+      "saturation": 0.416,
+      "warmth": "warm",
+      "warmthScore": 0.233,
+      "contrast": 0.814,
+      "busyness": 0.434,
+      "timeOfDay": "day",
+      "autoTags": [
+        "bright",
+        "warm",
+        "vibrant",
+        "energetic",
+        "dreamy"
+      ]
+    },
+    {
+      "id": "bg-07-media_1797402046264_4600",
+      "fileName": "media_1797402046264_4600e17d.jpg",
+      "hash": "663520654aef10cc",
+      "width": 736,
+      "height": 414,
+      "aspectRatio": 1.778,
+      "caption": "Twilight Clouds & Stars",
+      "excluded": false,
+      "genreHints": [
+        "romantic",
+        "ambient",
+        "lofi",
+        "slow"
+      ],
+      "tags": [
+        "warm",
+        "vibrant",
+        "calm",
+        "dreamy",
+        "sunset"
+      ],
+      "mood": "warm",
+      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQAwCdASoYAA0APt1cp0yopSOiMAgBEBuJZgCdMoAC9UwofTqVcuAA/RNiXRIgZ0lh6vU2Odr9CaEZDbR/cq9rSgaL40Ex+apmBloyB7ykSM8j0x2pptkhpCrWnanJs4kuEsKVfO0AAA==",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-07-media_1797402046264_4600-640.webp",
+          "1080": "music-player/backgrounds/bg-07-media_1797402046264_4600-1080.webp",
+          "1920": "music-player/backgrounds/bg-07-media_1797402046264_4600-1920.webp",
+          "2560": "music-player/backgrounds/bg-07-media_1797402046264_4600-2560.webp"
+        }
+      },
+      "dominantColor": "#766c61",
+      "palette": [
+        "#766c61",
+        "#fab87a",
+        "#381613",
+        "#564524",
+        "#988875"
+      ],
+      "brightness": 0.451,
+      "saturation": 0.373,
+      "warmth": "warm",
+      "warmthScore": 0.209,
+      "contrast": 0.645,
+      "busyness": 0.202,
+      "timeOfDay": "sunset",
+      "autoTags": [
+        "warm",
+        "vibrant",
+        "calm",
+        "dreamy"
+      ]
+    },
+    {
+      "id": "bg-08-media_1797402046267_0fb5",
+      "fileName": "media_1797402046267_0fb587a6.jpg",
+      "hash": "74d8a4bc31e0031f",
+      "width": 736,
+      "height": 972,
+      "aspectRatio": 0.757,
+      "caption": "Midnight Call Glow",
+      "excluded": false,
+      "genreHints": [
+        "lofi",
+        "sad",
+        "slow",
+        "electronic"
+      ],
+      "tags": [
+        "warm",
+        "vibrant",
+        "moody",
+        "sunset",
+        "dark",
+        "night"
+      ],
+      "mood": "warm",
+      "lqip": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAADwBQCdASoYACAAPt1epkyopSOiMBgMARAbiWQAuzLfBSQC+FXlnndwi9UOPAjIAdE97OBzcu6kUAD+zyFRTczZoJ+6HnUjHmua1fAZJRsOTDMLlzreB1hVtJa2zynDEOpbw9SGBbOPktQLoaxfhicbqRo/58x6HBCjodFaImxgAUA3Jc0C0rU8touvYcVGJYRfOTzSipBxWJ/2DbvoAA==",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-08-media_1797402046267_0fb5-640.webp",
+          "1080": "music-player/backgrounds/bg-08-media_1797402046267_0fb5-1080.webp",
+          "1920": "music-player/backgrounds/bg-08-media_1797402046267_0fb5-1920.webp",
+          "2560": "music-player/backgrounds/bg-08-media_1797402046267_0fb5-2560.webp"
+        }
+      },
+      "dominantColor": "#16030b",
+      "palette": [
+        "#16030b",
+        "#8b4469",
+        "#9b6395",
+        "#fed7a5",
+        "#920c33"
+      ],
+      "brightness": 0.388,
+      "saturation": 0.535,
+      "warmth": "warm",
+      "warmthScore": 0.151,
+      "contrast": 0.778,
+      "busyness": 0.231,
+      "timeOfDay": "sunset",
+      "autoTags": [
+        "warm",
+        "vibrant",
+        "moody"
+      ]
+    },
+    {
+      "id": "bg-09-media_1797402046277_f823",
+      "fileName": "media_1797402046277_f823de61.jpg",
+      "hash": "ab90be6deb7d92b7",
+      "width": 736,
+      "height": 446,
+      "aspectRatio": 1.65,
+      "caption": "Ocean Seawall Sunset",
+      "excluded": false,
+      "genreHints": [
+        "romantic",
+        "synthwave",
+        "ambient",
+        "chill"
+      ],
+      "tags": [
+        "warm",
+        "calm",
+        "moody",
+        "dreamy",
+        "sunset"
+      ],
+      "mood": "warm",
+      "lqip": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQAwCdASoYAA4APt1eqU2opSQiMAgBEBuJQBOmUABqjM7s6R//7oAA/H94HrYVdyajqR+d4zYRKjWbfj5Bg9HYWvQfljPxzCQcAFbwWWGwAAAA",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-09-media_1797402046277_f823-640.webp",
+          "1080": "music-player/backgrounds/bg-09-media_1797402046277_f823-1080.webp",
+          "1920": "music-player/backgrounds/bg-09-media_1797402046277_f823-1920.webp",
+          "2560": "music-player/backgrounds/bg-09-media_1797402046277_f823-2560.webp"
+        }
+      },
+      "dominantColor": "#392817",
+      "palette": [
+        "#392817",
+        "#6b8fb4",
+        "#545559",
+        "#a79b98",
+        "#777985"
+      ],
+      "brightness": 0.406,
+      "saturation": 0.411,
+      "warmth": "warm",
+      "warmthScore": 0.113,
+      "contrast": 0.583,
+      "busyness": 0.143,
+      "timeOfDay": "sunset",
+      "autoTags": [
+        "warm",
+        "calm",
+        "moody",
+        "dreamy"
+      ]
+    },
+    {
+      "id": "bg-10-media_1797402046287_e4f5",
+      "fileName": "media_1797402046287_e4f59beb.jpg",
+      "hash": "1678808ed45abeac",
+      "width": 736,
+      "height": 907,
+      "aspectRatio": 0.811,
+      "caption": "Daisy Field Breeze",
+      "excluded": false,
+      "genreHints": [
+        "acoustic",
+        "classical",
+        "chill",
+        "ambient"
+      ],
+      "tags": [
+        "bright",
+        "cool",
+        "calm",
+        "dreamy",
+        "day"
+      ],
+      "mood": "bright",
+      "lqip": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAQBgCdASoYAB0APt1epUyopSOiMBgMARAbiWQAnTM5QaoAW7lUDe9096AuWLNSJn3lSPrABHp07YwA/u/DV+dxb3SmbcrMzeNu8EeD2mCFZr+tj6yOzAfzdSth+gG7XYy+UyXso1XIgofZwj7rA9cSwKL7EBbfDmCbi5lDx8bgZvBiBpwyb2WIeBBQONd6QAA=",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-10-media_1797402046287_e4f5-640.webp",
+          "1080": "music-player/backgrounds/bg-10-media_1797402046287_e4f5-1080.webp",
+          "1920": "music-player/backgrounds/bg-10-media_1797402046287_e4f5-1920.webp",
+          "2560": "music-player/backgrounds/bg-10-media_1797402046287_e4f5-2560.webp"
+        }
+      },
+      "dominantColor": "#fbfcfb",
+      "palette": [
+        "#fbfcfb",
+        "#c9e8f8",
+        "#97d7f5",
+        "#a5bca8",
+        "#c9d6c7"
+      ],
+      "brightness": 0.791,
+      "saturation": 0.215,
+      "warmth": "cool",
+      "warmthScore": -0.071,
+      "contrast": 0.498,
+      "busyness": 0.269,
+      "timeOfDay": "day",
+      "autoTags": [
+        "bright",
+        "cool",
+        "calm",
+        "dreamy"
+      ]
+    },
+    {
+      "id": "bg-11-media_1797402046289_94e0",
+      "fileName": "media_1797402046289_94e09738.jpg",
+      "hash": "763d259e3669a970",
+      "width": 736,
+      "height": 414,
+      "aspectRatio": 1.778,
+      "caption": "Dusk Rose Smile",
+      "excluded": false,
+      "genreHints": [
+        "romantic",
+        "electronic",
+        "punjabi",
+        "party"
+      ],
+      "tags": [
+        "dark",
+        "warm",
+        "vibrant",
+        "moody",
+        "night"
+      ],
+      "mood": "dark",
+      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAABQBACdASoYAA0APt1cp0yopSOiMAgBEBuJZgCdMoADVXC0ONkCHdGnsogAAP7MKJSMGoKufg6Zv6Wf6vkm14omaXCEYgYLqzyRHe+NseA1R2kcc99LUmUNnaedh/gqKA0iC/icsAwAAA==",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-11-media_1797402046289_94e0-640.webp",
+          "1080": "music-player/backgrounds/bg-11-media_1797402046289_94e0-1080.webp",
+          "1920": "music-player/backgrounds/bg-11-media_1797402046289_94e0-1920.webp",
+          "2560": "music-player/backgrounds/bg-11-media_1797402046289_94e0-2560.webp"
+        }
+      },
+      "dominantColor": "#1a1513",
+      "palette": [
+        "#1a1513",
+        "#faa765",
+        "#f8d4ab",
+        "#383525",
+        "#b7937b"
+      ],
+      "brightness": 0.339,
+      "saturation": 0.433,
+      "warmth": "warm",
+      "warmthScore": 0.219,
+      "contrast": 0.794,
+      "busyness": 0.313,
+      "timeOfDay": "night",
+      "autoTags": [
+        "dark",
+        "warm",
+        "vibrant",
+        "moody"
+      ]
+    }
+  ]
+}

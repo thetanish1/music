@@ -1,0 +1,81 @@
+/* Music Player Design System Tokens (Single Source of Truth) */
+.mp-shell {
+  /* Typography */
+  --mp-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
+  --mp-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Brand & Accent */
+  --mp-accent: #fa243c;
+  --mp-accent-hover: #e01b32;
+  --mp-accent-soft: rgba(250, 36, 60, 0.14);
+
+  /* Spacing Scale */
+  --mp-space-1: 4px;
+  --mp-space-2: 8px;
+  --mp-space-3: 12px;
+  --mp-space-4: 16px;
+  --mp-space-5: 20px;
+  --mp-space-6: 24px;
+  --mp-space-8: 32px;
+
+  /* Radius Scale */
+  --mp-radius-sm: 8px;
+  --mp-radius-md: 12px;
+  --mp-radius-lg: 16px;
+  --mp-radius-xl: 22px;
+  --mp-radius-full: 9999px;
+
+  /* Material & Motion */
+  --mp-blur: 28px;
+  --mp-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --mp-dur-fast: 160ms;
+  --mp-dur-med: 280ms;
+  --mp-dur-slow: 420ms;
+
+  /* Light Theme Defaults */
+  --mp-bg: #ffffff;
+  --mp-bg-elevated: #f5f5f7;
+  --mp-bg-card: #ffffff;
+  --mp-glass: rgba(249, 249, 251, 0.84);
+  --mp-glass-strong: rgba(255, 255, 255, 0.92);
+  --mp-border: rgba(0, 0, 0, 0.09);
+  --mp-border-strong: rgba(0, 0, 0, 0.16);
+  --mp-text: #111114;
+  --mp-text-secondary: #52525b;
+  --mp-text-muted: #6e6e73;
+  --mp-surface-hover: rgba(0, 0, 0, 0.05);
+  --mp-surface-active: rgba(250, 36, 60, 0.12);
+  --mp-shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.06);
+  --mp-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.14);
+
+  /* Layout Dimensions */
+  --mp-sidebar-w: 248px;
+  --mp-bar-h: 76px;
+  --mp-tabbar-h: 60px;
+  --mp-mini-h: 64px;
+
+  /* Dynamic Now Playing Palette */
+  --mp-np-bg-start: #320b15;
+  --mp-np-bg-end: #10080c;
+}
+
+.mp-shell[data-mp-theme="dark"] {
+  --mp-accent: #fa2d48;
+  --mp-accent-hover: #ff475f;
+  --mp-accent-soft: rgba(250, 45, 72, 0.18);
+
+  --mp-bg: #000000;
+  --mp-bg-elevated: #1c1c1e;
+  --mp-bg-card: #1c1c1e;
+  --mp-glass: rgba(28, 28, 30, 0.84);
+  --mp-glass-strong: rgba(34, 34, 38, 0.94);
+  --mp-border: rgba(255, 255, 255, 0.11);
+  --mp-border-strong: rgba(255, 255, 255, 0.22);
+  --mp-text: #f5f5f7;
+  --mp-text-secondary: #b4b4bc;
+  --mp-text-muted: #8e8e93;
+  --mp-surface-hover: rgba(255, 255, 255, 0.08);
+  --mp-surface-active: rgba(250, 45, 72, 0.2);
+  --mp-shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.42);
+  --mp-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.65);
+}

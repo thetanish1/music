@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="bg-album-04" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <radialGradient id="orb-album-04" cx="70%" cy="30%" r="55%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#7c2d12" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg-album-04)"/>
+  <rect width="600" height="600" fill="url(#orb-album-04)"/>
+  <circle cx="300" cy="270" r="148" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+  <circle cx="300" cy="270" r="96" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+  <circle cx="300" cy="270" r="32" fill="rgba(255,255,255,0.9)"/>
+  <text x="48" y="495" fill="rgba(255,255,255,0.78)" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" letter-spacing="3">NOAH STERLING</text>
+  <text x="48" y="542" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="800" letter-spacing="-0.5">GOLDEN STATIC</text>
+</svg>

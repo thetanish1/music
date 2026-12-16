@@ -69,10 +69,41 @@ document.addEventListener('fullscreenchange', () => {
 // Application State
 let currentActiveView = 'explore';
 let currentPlaylistId = null;
+let unmountMusicModule = null;
 
 // View Switcher
-window.switchView = function(viewName, data = null) {
+window.switchView = async function(viewName, data = null) {
   currentActiveView = viewName;
+
+  if (viewName === 'music') {
+    if (typeof unmountMusicModule === 'function') return;
+    audioEngine.pauseHtml5?.();
+    try { audioEngine.ytPlayer?.pauseVideo?.(); } catch {}
+    let host = document.getElementById('mp-module-root');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'mp-module-root';
+      document.body.appendChild(host);
+    }
+    const { mountMusicPlayer } = await import('./features/music-player/index.js');
+    if (window.location.hash !== '#/music') {
+      window.history.replaceState(null, '', '#/music');
+    }
+    unmountMusicModule = await mountMusicPlayer(host, {
+      onExit: () => {
+        window.history.replaceState(null, '', '#/');
+        window.switchView('explore');
+      }
+    });
+    return;
+  }
+
+  if (typeof unmountMusicModule === 'function') {
+    unmountMusicModule();
+    unmountMusicModule = null;
+    document.getElementById('mp-module-root')?.remove();
+  }
+
   const viewContainer = document.getElementById('view-container');
   const sidebarContainer = document.getElementById('spatial-sidebar');
 
@@ -147,7 +178,15 @@ function initApp() {
   });
 
   // 9. Initial View
-  window.switchView('explore');
+  const wantsMusicRoute =
+    typeof window !== 'undefined' &&
+    (window.location.pathname.endsWith('/music') || window.location.hash.startsWith('#/music'));
+  window.switchView(wantsMusicRoute ? 'music' : 'explore');
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash.startsWith('#/music') && currentActiveView !== 'music') {
+      window.switchView('music');
+    }
+  });
 
   // 10. Load Initial Queue (preferring fresh tracks not played recently) & Preload First Track
   const freshInitialQueue = getFreshSuggestions({
@@ -169,7 +208,8 @@ function initApp() {
 
   // 11. Global Keyboard Shortcuts
   window.addEventListener('keydown', (e) => {
-    // Ignore if typing in inputs
+    // Ignore when new Music module is active or typing in inputs
+    if (document.getElementById('mp-apple-shell')) return;
     if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
 
     if (e.code === 'Space') {

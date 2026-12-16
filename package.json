@@ -7,10 +7,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "backgrounds": "node scripts/build-backgrounds.mjs"
   },
   "devDependencies": {
     "lucide": "^1.54.0",
+    "sharp": "^0.35.6",
     "vite": "^8.3.4"
   }
 }
