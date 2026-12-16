@@ -141,6 +141,26 @@ function renderQueueItemHtml(track, idx) {
   `;
 }
 
+function scrollActiveLyricIntoView(container, scrollBox, activeEl) {
+  if (!activeEl) return;
+  const scroller = scrollBox && scrollBox.scrollHeight > scrollBox.clientHeight + 4
+    ? scrollBox
+    : (container && container.scrollHeight > container.clientHeight + 4 ? container : scrollBox);
+  if (!scroller) return;
+
+  const scrollerRect = scroller.getBoundingClientRect();
+  const elRect = activeEl.getBoundingClientRect();
+  const targetTop = Math.max(
+    0,
+    scroller.scrollTop + (elRect.top - scrollerRect.top) - scroller.clientHeight / 2 + activeEl.clientHeight / 2
+  );
+  if (typeof scroller.scrollTo === 'function') {
+    scroller.scrollTo({ top: targetTop, behavior: 'smooth' });
+  } else {
+    scroller.scrollTop = targetTop;
+  }
+}
+
 export function renderLyricsContent(container) {
   const lyrHook = useLyrics();
   const { lyrics, activeIndex } = lyrHook;
@@ -180,12 +200,7 @@ export function renderLyricsContent(container) {
   if (activeIndex >= 0 && scrollBox) {
     const activeEl = scrollBox.querySelector(`[data-lyric-idx="${activeIndex}"]`);
     if (activeEl) {
-      const targetTop = Math.max(0, activeEl.offsetTop - scrollBox.clientHeight / 2 + activeEl.clientHeight / 2);
-      if (typeof scrollBox.scrollTo === 'function') {
-        scrollBox.scrollTo({ top: targetTop, behavior: 'smooth' });
-      } else {
-        scrollBox.scrollTop = targetTop;
-      }
+      scrollActiveLyricIntoView(container, scrollBox, activeEl);
     }
   }
 }
@@ -200,13 +215,8 @@ export function patchLyricsActiveLine(container) {
     const had = el.classList.contains('active');
     if (active !== had) {
       el.classList.toggle('active', active);
-      if (active && scrollBox) {
-        const targetTop = Math.max(0, el.offsetTop - scrollBox.clientHeight / 2 + el.clientHeight / 2);
-        if (typeof scrollBox.scrollTo === 'function') {
-          scrollBox.scrollTo({ top: targetTop, behavior: 'smooth' });
-        } else {
-          scrollBox.scrollTop = targetTop;
-        }
+      if (active) {
+        scrollActiveLyricIntoView(container, scrollBox, el);
       }
     }
   });

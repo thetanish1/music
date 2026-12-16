@@ -1,6 +1,7 @@
 import { MusicProvider } from './MusicProvider.js';
 import { CURATED_TRACKS, getFreshSuggestions, getTracksByCategory, normalizeTrackKey } from '../../../services/curatedTracks.js';
 import { musicEngine } from '../../../services/musicEngine.js';
+import { EXPANDED_LIBRARY_TRACKS, CURATED_PLAYLIST_DEFS } from '../data/expandedLibrary.js';
 
 function slugId(prefix, text) {
   return `${prefix}-${String(text || 'unknown').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
@@ -203,8 +204,14 @@ const INDUSTRY_SEARCH_QUERIES = {
 export class LiveCatalogProvider extends MusicProvider {
   constructor() {
     super();
-    const rawTracks = [...CURATED_TRACKS, ...MULTI_INDUSTRY_TRACKS, ...getFreshSuggestions({ count: 30 })];
+    const rawTracks = [
+      ...CURATED_TRACKS,
+      ...MULTI_INDUSTRY_TRACKS,
+      ...EXPANDED_LIBRARY_TRACKS,
+      ...getFreshSuggestions({ count: 60 })
+    ];
     const seenIds = new Set();
+    const seenKeys = new Set();
 
     this.tracks = [];
     this.industryCache = new Map();
@@ -212,6 +219,9 @@ export class LiveCatalogProvider extends MusicProvider {
     const albumsMap = new Map();
 
     rawTracks.forEach((raw, idx) => {
+      const k = normalizeTrackKey(raw);
+      if (seenKeys.has(k)) return;
+      seenKeys.add(k);
       this.ingestTrack(raw, idx, seenIds, artistsMap, albumsMap);
     });
 
@@ -335,6 +345,18 @@ export class LiveCatalogProvider extends MusicProvider {
     };
   }
 
+  getCuratedPlaylists(now = Date.now()) {
+    return CURATED_PLAYLIST_DEFS.map(def => ({
+      id: def.id,
+      title: def.title,
+      description: def.description,
+      trackIds: def.selectIds(this.tracks),
+      isCurated: true,
+      createdAt: now,
+      updatedAt: now
+    })).filter(pl => pl.trackIds.length > 0);
+  }
+
   async getHome() {
     const kkTracks = this.mapCategoryTracks('kk');
     const punjabiTracks = this.mapCategoryTracks('punjabi');
@@ -397,8 +419,8 @@ export class LiveCatalogProvider extends MusicProvider {
 
     return {
       madeForYou: mixes,
-      topPicks: this.tracks.slice(0, 14),
-      newReleases: this.albums.slice(0, 14)
+      topPicks: this.tracks.slice(0, 24),
+      newReleases: this.albums.slice(0, 24)
     };
   }
 

@@ -23,77 +23,72 @@ export function renderDesktopPlayerBar(container) {
   const hasRemotePlayback = typeof HTMLMediaElement !== 'undefined' && 'remote' in HTMLMediaElement.prototype;
 
   container.innerHTML = `
-    <div class="mp-bar-left">
-      <img class="mp-bar-art" id="mp-bar-art" src="${escapeHtml(currentTrack?.artwork || '')}" alt="${escapeHtml(currentTrack?.title || 'Now Playing')}" />
-      <div class="mp-bar-meta">
-        <div class="mp-bar-title" id="mp-bar-title">${escapeHtml(currentTrack?.title || 'Select a track')}</div>
-        <div class="mp-bar-artist" id="mp-bar-artist">${escapeHtml(currentTrack?.artist || 'Music Library')}</div>
-      </div>
-      <button type="button" class="mp-icon-btn ${isFav ? 'active' : ''}" id="mp-bar-fav-btn" aria-label="Favourite current track">
-        ${iconSvg('heart', 17, isFav ? 'style="fill: currentColor;"' : '')}
+    <div class="mp-bar-transport-pill">
+      <button type="button" class="mp-icon-btn ${isShuffled ? 'active' : ''}" id="mp-bar-shuffle" aria-label="Toggle Shuffle" aria-pressed="${isShuffled}">
+        ${iconSvg('shuffle', 15)}
+      </button>
+      <button type="button" class="mp-icon-btn" id="mp-bar-prev" aria-label="Previous Track">
+        ${iconSvg('prev', 17)}
+      </button>
+      <button type="button" class="mp-play-circle" id="mp-bar-play" aria-label="${isPlaying ? 'Pause' : 'Play'}">
+        ${iconSvg(isPlaying ? 'pause' : 'play', 17, isPlaying ? '' : 'style="fill: currentColor;"')}
+      </button>
+      <button type="button" class="mp-icon-btn" id="mp-bar-next" aria-label="Next Track">
+        ${iconSvg('next', 17)}
+      </button>
+      <button type="button" class="mp-icon-btn ${repeatMode !== REPEAT_MODES.OFF ? 'active' : ''}" id="mp-bar-repeat" aria-label="Repeat mode: ${repeatMode}">
+        ${iconSvg(repeatIcon, 15)}
       </button>
     </div>
 
-    <div class="mp-bar-center">
-      <div class="mp-transport-row">
-        <button type="button" class="mp-icon-btn ${isShuffled ? 'active' : ''}" id="mp-bar-shuffle" aria-label="Toggle Shuffle" aria-pressed="${isShuffled}">
-          ${iconSvg('shuffle', 16)}
-        </button>
-        <button type="button" class="mp-icon-btn" id="mp-bar-back10" aria-label="Rewind 10 seconds" title="-10s">
-          ${iconSvg('back10', 16)}
-        </button>
-        <button type="button" class="mp-icon-btn" id="mp-bar-prev" aria-label="Previous Track">
-          ${iconSvg('prev', 18)}
-        </button>
-        <button type="button" class="mp-play-circle" id="mp-bar-play" aria-label="${isPlaying ? 'Pause' : 'Play'}">
-          ${iconSvg(isPlaying ? 'pause' : 'play', 18, isPlaying ? '' : 'style="fill: currentColor;"')}
-        </button>
-        <button type="button" class="mp-icon-btn" id="mp-bar-next" aria-label="Next Track">
-          ${iconSvg('next', 18)}
-        </button>
-        <button type="button" class="mp-icon-btn" id="mp-bar-fwd10" aria-label="Forward 10 seconds" title="+10s">
-          ${iconSvg('fwd10', 16)}
-        </button>
-        <button type="button" class="mp-icon-btn ${repeatMode !== REPEAT_MODES.OFF ? 'active' : ''}" id="mp-bar-repeat" aria-label="Repeat mode: ${repeatMode}">
-          ${iconSvg(repeatIcon, 16)}
-        </button>
-      </div>
-
-      <div class="mp-scrubber-row">
-        <span class="mp-time-txt" id="mp-bar-elapsed">${formatTime(currentTime)}</span>
-        <input
-          type="range"
-          class="mp-range"
-          id="mp-bar-scrubber"
-          min="0"
-          max="${Math.max(1, Math.round(duration || 100))}"
-          value="${Math.round(currentTime || 0)}"
-          aria-label="Seek position"
-          aria-valuemin="0"
-          aria-valuemax="${Math.max(1, Math.round(duration || 100))}"
-          aria-valuenow="${Math.round(currentTime || 0)}"
-        />
-        <span class="mp-time-txt" id="mp-bar-remaining" style="text-align:right;">${formatRemainingTime(currentTime, duration)}</span>
+    <div class="mp-bar-center-pill">
+      <img class="mp-bar-art" id="mp-bar-art" src="${escapeHtml(currentTrack?.artwork || '')}" alt="${escapeHtml(currentTrack?.title || 'Now Playing')}" />
+      <div class="mp-bar-track-col">
+        <div class="mp-bar-meta-row">
+          <div class="mp-bar-meta">
+            <div class="mp-bar-title" id="mp-bar-title">${escapeHtml(currentTrack?.title || 'Select a track')}</div>
+            <div class="mp-bar-artist" id="mp-bar-artist">${escapeHtml(currentTrack ? `${currentTrack.artist} — ${currentTrack.album || 'Single'}` : 'Music Library')}</div>
+          </div>
+          <button type="button" class="mp-icon-btn ${isFav ? 'active' : ''}" id="mp-bar-fav-btn" aria-label="Favourite current track">
+            ${iconSvg('heart', 15, isFav ? 'style="fill: currentColor;"' : '')}
+          </button>
+        </div>
+        <div class="mp-scrubber-row">
+          <span class="mp-time-txt" id="mp-bar-elapsed">${formatTime(currentTime)}</span>
+          <input
+            type="range"
+            class="mp-range"
+            id="mp-bar-scrubber"
+            min="0"
+            max="${Math.max(1, Math.round(duration || 100))}"
+            value="${Math.round(currentTime || 0)}"
+            aria-label="Seek position"
+            aria-valuemin="0"
+            aria-valuemax="${Math.max(1, Math.round(duration || 100))}"
+            aria-valuenow="${Math.round(currentTime || 0)}"
+          />
+          <span class="mp-time-txt" id="mp-bar-remaining" style="text-align:right;">${formatRemainingTime(currentTime, duration)}</span>
+        </div>
       </div>
     </div>
 
     <div class="mp-bar-right">
       ${sleepTimer.mode ? `<span style="font-size:0.72rem;padding:3px 8px;border-radius:999px;background:var(--mp-accent-soft);color:var(--mp-accent);font-weight:700;">${sleepTimer.mode === 'track-end' ? 'End' : formatTime(sleepTimer.remainingSeconds)}</span>` : ''}
+      <button type="button" class="mp-icon-btn ${isSidePanelOpen && sidePanelTab === 'lyrics' ? 'active' : ''}" id="mp-bar-lyrics" aria-label="Toggle Lyrics Panel" title="Lyrics (L)">
+        ${iconSvg('lyrics', 16)}
+      </button>
+      <button type="button" class="mp-icon-btn ${isSidePanelOpen && sidePanelTab === 'queue' ? 'active' : ''}" id="mp-bar-queue" aria-label="Toggle Queue Panel" title="Playing Next (Q)">
+        ${iconSvg('queue', 16)}
+      </button>
       <div class="mp-vol-wrap">
         <button type="button" class="mp-icon-btn" id="mp-bar-mute" aria-label="${isMuted ? 'Unmute' : 'Mute'}">
-          ${iconSvg(isMuted ? 'mute' : 'volume', 17)}
+          ${iconSvg(isMuted ? 'mute' : 'volume', 16)}
         </button>
         <input type="range" class="mp-range" id="mp-bar-volume" min="0" max="100" value="${Math.round((isMuted ? 0 : volume) * 100)}" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round((isMuted ? 0 : volume) * 100)}" />
       </div>
-      ${hasRemotePlayback ? `<button type="button" class="mp-icon-btn" id="mp-bar-output" aria-label="Audio output device" title="Select output">${iconSvg('cast', 17)}</button>` : ''}
-      <button type="button" class="mp-icon-btn ${isSidePanelOpen && sidePanelTab === 'lyrics' ? 'active' : ''}" id="mp-bar-lyrics" aria-label="Toggle Lyrics Panel">
-        ${iconSvg('lyrics', 17)}
-      </button>
-      <button type="button" class="mp-icon-btn ${isSidePanelOpen && sidePanelTab === 'queue' ? 'active' : ''}" id="mp-bar-queue" aria-label="Toggle Queue Panel">
-        ${iconSvg('queue', 17)}
-      </button>
-      <button type="button" class="mp-icon-btn" id="mp-bar-expand" aria-label="Open Fullscreen Now Playing">
-        ${iconSvg('fullscreen', 17)}
+      ${hasRemotePlayback ? `<button type="button" class="mp-icon-btn" id="mp-bar-output" aria-label="Audio output device" title="Select output">${iconSvg('cast', 16)}</button>` : ''}
+      <button type="button" class="mp-icon-btn" id="mp-bar-expand" aria-label="Open Fullscreen Now Playing" title="Now Playing (F)">
+        ${iconSvg('fullscreen', 16)}
       </button>
     </div>
   `;
