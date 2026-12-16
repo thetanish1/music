@@ -85,6 +85,16 @@ export function renderHeader(container, onSearch, onSelectTheme) {
         <span id="header-fs-text">Fullscreen</span>
       </button>
 
+      <!-- Switch to Apple Music Player -->
+      <button class="spatial-btn" id="nav-apple-music-btn" aria-label="Switch to Apple Music Player" title="Open Apple Music Player (/music)" style="background: linear-gradient(135deg, #fa243c, #d61f38); border-color: rgba(250, 36, 60, 0.55); color: #fff;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span>Apple Music</span>
+      </button>
+
       <!-- Spatial Soundstage Toggle -->
       <button class="spatial-icon-btn" id="nav-stage-quick-btn" aria-label="Open 3D Spatial Stage" title="Open 3D Spatial Stage">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -166,6 +176,10 @@ export function renderHeader(container, onSearch, onSelectTheme) {
 
   container.querySelector('#brand-home-btn').addEventListener('click', () => {
     window.switchView('explore');
+  });
+
+  container.querySelector('#nav-apple-music-btn')?.addEventListener('click', () => {
+    window.switchView('music');
   });
 
   container.querySelector('#nav-stage-quick-btn').addEventListener('click', () => {

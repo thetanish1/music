@@ -45,6 +45,9 @@ export async function mountMusicPlayer(hostElement, { onExit } = {}) {
           <span id="mp-topbar-title" style="font-weight:700;font-size:0.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listen Now</span>
         </div>
         <div class="mp-topbar-right">
+          <button type="button" class="mp-btn" id="mp-switch-aura-btn" aria-label="Back to Aura Player" title="Switch back to Aura Spatial Player" style="padding: 5px 12px; min-height: 34px; font-size: 0.78rem;">
+            ${iconSvg('chevronLeft', 15)} <span>Back to Aura</span>
+          </button>
           <button type="button" class="mp-icon-btn" id="mp-theme-toggle-btn" aria-label="Toggle Light or Dark Theme" title="Toggle Theme"></button>
           <button type="button" class="mp-icon-btn" id="mp-help-btn" aria-label="Keyboard Shortcuts" title="Keyboard Shortcuts (?)">${iconSvg('help', 18)}</button>
           <button type="button" class="mp-icon-btn" id="mp-settings-top-btn" aria-label="Settings" title="Settings">${iconSvg('settings', 18)}</button>
@@ -203,6 +206,10 @@ export async function mountMusicPlayer(hostElement, { onExit } = {}) {
     } else if (typeof onExit === 'function') {
       onExit();
     }
+  });
+
+  shell.querySelector('#mp-switch-aura-btn')?.addEventListener('click', () => {
+    if (typeof onExit === 'function') onExit();
   });
 
   themeBtnEl?.addEventListener('click', () => {

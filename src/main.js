@@ -78,6 +78,7 @@ window.switchView = async function(viewName, data = null) {
   if (viewName === 'music') {
     if (typeof unmountMusicModule === 'function') return;
     audioEngine.pauseHtml5?.();
+    try { audioEngine.ytPlayer?.pauseVideo?.(); } catch {}
     let host = document.getElementById('mp-module-root');
     if (!host) {
       host = document.createElement('div');
