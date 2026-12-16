@@ -1,0 +1,59 @@
+{
+  "overrides": {
+    "media_1797402046213_ff21ba51.jpg": {
+      "caption": "Morning Transit Glow",
+      "genreHints": ["lofi", "indie", "acoustic", "chill"],
+      "tags": ["calm", "warm", "nostalgic"]
+    },
+    "media_1797402046213_4000d5b7.jpg": {
+      "caption": "Hilltop Guitar Serenade",
+      "genreHints": ["acoustic", "indie", "pop"],
+      "tags": ["bright", "calm", "day"]
+    },
+    "media_1797402046238_3bdf5242.jpg": {
+      "caption": "Sunflowers Under Night Rain",
+      "genreHints": ["romantic", "electronic", "sufi", "lofi"],
+      "tags": ["dreamy", "night", "romantic"]
+    },
+    "media_1797402046244_9531f5d5.jpg": {
+      "caption": "Golden Classroom Sunlight",
+      "genreHints": ["romantic", "acoustic", "retro"],
+      "tags": ["warm", "sunset", "soft"]
+    },
+    "media_1797402046248_ccfd5a10.jpg": {
+      "caption": "Starlight Campfire Songs",
+      "genreHints": ["acoustic", "devotional", "classical", "lofi"],
+      "tags": ["calm", "night", "warm"]
+    },
+    "media_1797402046257_305c29d7.jpg": {
+      "caption": "Emerald Meadow Roses",
+      "genreHints": ["romantic", "classical", "pop", "chill"],
+      "tags": ["bright", "vibrant", "day"]
+    },
+    "media_1797402046264_4600e17d.jpg": {
+      "caption": "Twilight Clouds & Stars",
+      "genreHints": ["romantic", "ambient", "lofi", "slow"],
+      "tags": ["sunset", "dreamy", "warm"]
+    },
+    "media_1797402046267_0fb587a6.jpg": {
+      "caption": "Midnight Call Glow",
+      "genreHints": ["lofi", "sad", "slow", "electronic"],
+      "tags": ["dark", "night", "moody", "warm"]
+    },
+    "media_1797402046277_f823de61.jpg": {
+      "caption": "Ocean Seawall Sunset",
+      "genreHints": ["romantic", "synthwave", "ambient", "chill"],
+      "tags": ["sunset", "warm", "calm"]
+    },
+    "media_1797402046287_e4f59beb.jpg": {
+      "caption": "Daisy Field Breeze",
+      "genreHints": ["acoustic", "classical", "chill", "ambient"],
+      "tags": ["bright", "dreamy", "calm"]
+    },
+    "media_1797402046289_94e09738.jpg": {
+      "caption": "Dusk Rose Smile",
+      "genreHints": ["romantic", "electronic", "punjabi", "party"],
+      "tags": ["warm", "night", "vibrant"]
+    }
+  }
+}
