@@ -287,22 +287,49 @@ export function renderPlayerBar(container, onToggleSidecarTab) {
     const glow = container.querySelector('#player-dock-art-glow');
     if (glow) glow.style.background = `url(${track.artwork || fallbackArt})`;
 
-    const sourceBadge = container.querySelector('#player-dock-source');
-    if (sourceBadge) {
-      const sourceLabel = track.source === 'audius' ? 'Audius Stream' : (track.source === 'youtube' ? 'YouTube Stream' : 'Apple Preview');
-      sourceBadge.textContent = sourceLabel;
-      sourceBadge.style.display = 'inline-flex';
-    }
+    const updateSourceAndDuration = (t) => {
+      const sourceBadge = container.querySelector('#player-dock-source');
+      if (sourceBadge) {
+        const sourceLabels = {
+          audius: 'Audius Full',
+          saavn: '320kbps Full',
+          direct: 'Direct Stream',
+          youtube: 'YouTube Full'
+        };
+        sourceBadge.textContent = sourceLabels[t.source] || 'Full Audio';
+        sourceBadge.style.display = 'inline-flex';
+      }
+      durTimeLabel.textContent = formatTime(t.duration || 0);
+    };
+    updateSourceAndDuration(track);
 
     scrubberProgress.style.width = '0%';
     scrubberThumb.style.left = '0%';
     currTimeLabel.textContent = '0:00';
-    durTimeLabel.textContent = formatTime(track.duration || 0);
 
     const isLiked = storage.isLiked(track.id);
     likeBtn.classList.toggle('liked', isLiked);
     const svg = likeBtn.querySelector('svg');
     if (svg) svg.setAttribute('fill', isLiked ? 'currentColor' : 'none');
+  });
+
+  window.addEventListener('aura:audio-source-change', (e) => {
+    const track = e.detail?.track;
+    if (!track) return;
+    const sourceBadge = container.querySelector('#player-dock-source');
+    if (sourceBadge) {
+      const sourceLabels = {
+        audius: 'Audius Full',
+        saavn: '320kbps Full',
+        direct: 'Direct Stream',
+        youtube: 'YouTube Full'
+      };
+      sourceBadge.textContent = sourceLabels[track.source] || 'Full Audio';
+      sourceBadge.style.display = 'inline-flex';
+    }
+    if (track.duration) {
+      durTimeLabel.textContent = formatTime(track.duration);
+    }
   });
 
   window.addEventListener('aura:audio-state-change', (e) => {

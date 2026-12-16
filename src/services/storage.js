@@ -41,12 +41,26 @@ const BROKEN_COVERS = new Set([
   'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ee/18/d5/ee18d530-5895-c266-4171-ec57e3f8bebb/886444857416.jpg/600x600bb.jpg'
 ]);
 
+function sanitizeStoredTrack(track) {
+  if (!track || typeof track !== 'object') return track;
+  const cleaned = { ...track };
+  delete cleaned.fallbackStreamUrl;
+  if (typeof cleaned.streamUrl === 'string' && /AudioPreview|itunes\.apple\.com\/.*preview/i.test(cleaned.streamUrl)) {
+    delete cleaned.streamUrl;
+    if (cleaned.source === 'apple') {
+      cleaned.source = cleaned.youtubeId ? 'youtube' : 'saavn';
+    }
+  }
+  return cleaned;
+}
+
 export const storage = {
   // Liked Songs
   getLikedSongs() {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.LIKED);
-      return data ? JSON.parse(data) : [];
+      const parsed = data ? JSON.parse(data) : [];
+      return Array.isArray(parsed) ? parsed.map(sanitizeStoredTrack) : [];
     } catch (e) {
       console.warn('Storage read failed', e);
       return [];
@@ -85,11 +99,13 @@ export const storage = {
       const parsed = JSON.parse(data);
       let healed = false;
       const fixed = parsed.map((pl, idx) => {
-        if (!pl.cover || BROKEN_COVERS.has(pl.cover)) {
-          healed = true;
-          return { ...pl, cover: DEFAULT_PLAYLISTS[idx % DEFAULT_PLAYLISTS.length].cover };
-        }
-        return pl;
+        const needsCoverFix = !pl.cover || BROKEN_COVERS.has(pl.cover);
+        if (needsCoverFix) healed = true;
+        return {
+          ...pl,
+          ...(needsCoverFix ? { cover: DEFAULT_PLAYLISTS[idx % DEFAULT_PLAYLISTS.length].cover } : {}),
+          tracks: Array.isArray(pl.tracks) ? pl.tracks.map(sanitizeStoredTrack) : []
+        };
       });
       if (healed) {
         localStorage.setItem(STORAGE_KEYS.PLAYLISTS, JSON.stringify(fixed));
@@ -154,7 +170,8 @@ export const storage = {
   getHistory() {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.HISTORY);
-      return data ? JSON.parse(data) : [];
+      const parsed = data ? JSON.parse(data) : [];
+      return Array.isArray(parsed) ? parsed.map(sanitizeStoredTrack) : [];
     } catch (e) {
       return [];
     }
@@ -163,7 +180,7 @@ export const storage = {
   addToHistory(track) {
     let list = this.getHistory();
     list = list.filter(t => t.id !== track.id);
-    list.unshift({ ...track, playedAt: Date.now() });
+    list.unshift({ ...sanitizeStoredTrack(track), playedAt: Date.now() });
     if (list.length > 50) list = list.slice(0, 50);
     localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list));
   },

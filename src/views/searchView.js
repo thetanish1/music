@@ -55,7 +55,7 @@ export function renderSearchView(container, initialQuery = '', initialEngine = '
     stateMessage.style.display = 'block';
     stateMessage.innerHTML = `
       <div style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 8px;">Searching online libraries...</div>
-      <div style="font-size: 0.85rem; color: var(--text-tertiary);">Contacting Audius, iTunes and YouTube streaming nodes</div>
+      <div style="font-size: 0.85rem; color: var(--text-tertiary);">Contacting Full HD Audio, Audius and YouTube streaming nodes</div>
     `;
     resultsGrid.innerHTML = '';
 

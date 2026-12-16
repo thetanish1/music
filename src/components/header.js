@@ -42,9 +42,9 @@ export function renderHeader(container, onSearch, onSelectTheme) {
           autocomplete="off"
         />
         <div class="search-engine-selector">
-          <button class="engine-tab active" data-engine="all" title="Universal Multi-Engine Search">All</button>
+          <button class="engine-tab active" data-engine="all" title="Universal Full-Song Search">All</button>
+          <button class="engine-tab" data-engine="saavn" title="Full 320kbps Hindi, Punjabi & Global Streams">Full HD</button>
           <button class="engine-tab" data-engine="audius" title="Audius Free Full Audio Streams">Audius</button>
-          <button class="engine-tab" data-engine="itunes" title="Apple Music Official Catalog">Apple</button>
         </div>
       </div>
     </div>

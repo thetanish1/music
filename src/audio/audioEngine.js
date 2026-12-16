@@ -1,7 +1,7 @@
 // Master Audio Controller: Manages HTML5 Audio & YouTube Player, Queue, and Playback States
 import { spatialAudio } from './spatialAudio.js';
 import { storage } from '../services/storage.js';
-import { musicEngine } from '../services/musicEngine.js';
+import { musicEngine, isPreviewUrl } from '../services/musicEngine.js';
 import { getFreshSuggestions, normalizeTrackKey } from '../services/curatedTracks.js';
 
 export const REPEAT_MODES = {
@@ -112,8 +112,7 @@ class AudioEngine {
 
       console.warn('HTML5 audio playback error:', e);
 
-      // If primary CORS-enabled element failed, try non-CORS element once for direct MP3 URLs
-      if (!isFallbackEl && this.currentTrack?.streamUrl) {
+      if (!isFallbackEl && this.currentTrack?.streamUrl && !isPreviewUrl(this.currentTrack.streamUrl)) {
         this.useFallbackHtml5 = true;
         this.fallbackAudioElement.src = this.currentTrack.streamUrl;
         this.fallbackAudioElement.volume = this.isMuted ? 0 : this.volume;
@@ -128,8 +127,9 @@ class AudioEngine {
 
       if (this.currentTrack && this.currentTrack.youtubeId) {
         this.playYouTubeTrack(this.currentTrack);
-      } else if (this.currentTrack) {
-        this.fallbackToAudioStream(this.currentTrack, 'Stream error');
+      } else if (this.currentTrack && !this.currentTrack._triedFullFallback) {
+        this.currentTrack._triedFullFallback = true;
+        this.resolveAndPlayFullTrack(this.currentTrack, this.playbackAttemptId, { skipYouTubeFallback: true });
       }
     });
   }
@@ -192,7 +192,7 @@ class AudioEngine {
               this.clearYtTimers();
               console.warn(`YouTube player error (${event?.data}) for "${this.currentTrack?.title}"`);
               if (this.currentTrack) {
-                this.fallbackToAudioStream(this.currentTrack, `YouTube error ${event?.data}`);
+                this.resolveAndPlayFullTrack(this.currentTrack, this.playbackAttemptId, { skipYouTubeFallback: true });
               }
             }
           }
@@ -259,21 +259,35 @@ class AudioEngine {
   async playTrack(track, newQueue = null) {
     if (!track) return;
 
-    const attemptId = ++this.playbackAttemptId;
-    this.clearYtTimers();
-
-    if (newQueue) {
-      this.setQueue(newQueue, track);
-    } else if (!this.queue.some(t => t.id === track.id)) {
-      this.queue.push(track);
-      this.queueIndex = this.queue.length - 1;
-    } else {
-      this.queueIndex = this.queue.findIndex(t => t.id === track.id);
+    // Sanitize any legacy preview URL if present
+    const targetTrack = { ...track };
+    delete targetTrack.fallbackStreamUrl;
+    if (isPreviewUrl(targetTrack.streamUrl)) {
+      delete targetTrack.streamUrl;
+      if (targetTrack.source === 'apple') {
+        targetTrack.source = targetTrack.youtubeId ? 'youtube' : 'saavn';
+      }
     }
 
-    this.currentTrack = track;
-    storage.addToHistory(track);
-    this.emit('track-change', { track });
+    const attemptId = ++this.playbackAttemptId;
+    this.clearYtTimers();
+    this.pauseHtml5();
+    if (this.ytPlayer && this.isYtReady && typeof this.ytPlayer.pauseVideo === 'function') {
+      try { this.ytPlayer.pauseVideo(); } catch (e) { }
+    }
+
+    if (newQueue) {
+      this.setQueue(newQueue, targetTrack);
+    } else if (!this.queue.some(t => t.id === targetTrack.id)) {
+      this.queue.push(targetTrack);
+      this.queueIndex = this.queue.length - 1;
+    } else {
+      this.queueIndex = this.queue.findIndex(t => t.id === targetTrack.id);
+    }
+
+    this.currentTrack = targetTrack;
+    storage.addToHistory(targetTrack);
+    this.emit('track-change', { track: targetTrack });
 
     // Initialize Web Audio DSP on user play gesture
     if (!spatialAudio.initialized) {
@@ -281,19 +295,22 @@ class AudioEngine {
     }
     spatialAudio.resume();
 
-    // Determine playback route
-    if (track.streamUrl) {
-      this.playHtml5Track(track);
-    } else if (track.youtubeId || track.source === 'youtube') {
-      this.playYouTubeTrack(track, attemptId);
-    } else if (track._cachedStreamUrl) {
-      this.playHtml5Track({
-        ...track,
-        streamUrl: track._cachedStreamUrl,
-        source: track._cachedSource || 'apple'
-      });
+    // Play full original song (HTML5 320kbps full stream preferred, direct YouTube links use YouTube IFrame)
+    if (targetTrack.isDirectYoutube) {
+      this.playYouTubeTrack(targetTrack, attemptId);
+    } else if (targetTrack.streamUrl) {
+      this.playHtml5Track(targetTrack);
+    } else if (targetTrack._resolvedStreamUrl && !isPreviewUrl(targetTrack._resolvedStreamUrl)) {
+      const resolvedTrack = {
+        ...targetTrack,
+        streamUrl: targetTrack._resolvedStreamUrl,
+        source: targetTrack._resolvedSource || 'saavn'
+      };
+      this.currentTrack = resolvedTrack;
+      this.emit('source-change', { track: resolvedTrack });
+      this.playHtml5Track(resolvedTrack);
     } else {
-      await this.fallbackToAudioStream(track, '', attemptId);
+      await this.resolveAndPlayFullTrack(targetTrack, attemptId);
     }
   }
 
@@ -317,13 +334,20 @@ class AudioEngine {
 
     spatialAudio.resume();
     el.play().catch(err => {
+      if (err?.name === 'AbortError' || this.currentTrack?.id !== track.id || this.activePlayerType !== 'html5') {
+        return;
+      }
       console.warn('Direct stream play error, trying fallback audio element:', err);
       this.useFallbackHtml5 = true;
       this.fallbackAudioElement.src = track.streamUrl;
       this.fallbackAudioElement.volume = this.isMuted ? 0 : this.volume;
       this.fallbackAudioElement.playbackRate = this.playbackRate;
       this.fallbackAudioElement.play().catch(err2 => {
+        if (err2?.name === 'AbortError' || this.currentTrack?.id !== track.id) return;
         console.warn('Fallback HTML5 audio play failed:', err2);
+        if (track.youtubeId) {
+          this.playYouTubeTrack(track);
+        }
       });
     });
   }
@@ -335,7 +359,7 @@ class AudioEngine {
 
     const ytId = track.youtubeId || (track.id && track.id.startsWith('yt-') ? track.id.replace('yt-', '') : null);
     if (!ytId) {
-      this.fallbackToAudioStream(track, 'Missing YouTube ID', attemptId);
+      this.resolveAndPlayFullTrack(track, attemptId, { skipYouTubeFallback: true });
       return;
     }
 
@@ -350,11 +374,11 @@ class AudioEngine {
         this.ytPlayer.playVideo();
       } catch (e) {
         console.warn('YouTube loadVideoById error:', e);
-        this.fallbackToAudioStream(track, 'YouTube load error', attemptId);
+        this.resolveAndPlayFullTrack(track, attemptId, { skipYouTubeFallback: true });
         return;
       }
 
-      // Watchdog: retry playVideo() if unstarted, without prematurely cutting over to a 30s preview while buffering
+      // Watchdog: retry playVideo() if unstarted while buffering
       this.ytWatchdogTimer = setTimeout(() => {
         if (attemptId !== this.playbackAttemptId || this.activePlayerType !== 'youtube') return;
         try {
@@ -365,69 +389,55 @@ class AudioEngine {
         } catch (e) {}
       }, 3000);
     } else {
-      // YT API still loading — queue track for onReady, and fallback only if YT API itself is blocked/unavailable
+      // YT API still loading — queue track for onReady, and fallback to full audio stream if unavailable
       this.pendingYtTrack = track;
       this.ytApiWaitTimer = setTimeout(() => {
         if (attemptId !== this.playbackAttemptId || this.activePlayerType !== 'youtube') return;
         if (!this.isYtReady) {
           this.pendingYtTrack = null;
-          this.fallbackToAudioStream(track, 'YouTube player unavailable', attemptId);
+          this.resolveAndPlayFullTrack(track, attemptId, { skipYouTubeFallback: true });
         }
       }, 7000);
     }
   }
 
-  async fallbackToAudioStream(track, reason = '', attemptId = this.playbackAttemptId) {
+  async resolveAndPlayFullTrack(track, attemptId = this.playbackAttemptId, { skipYouTubeFallback = false } = {}) {
     if (!track || attemptId !== this.playbackAttemptId) return;
 
-    const cachedOrStaticUrl = track._cachedStreamUrl || track.fallbackStreamUrl;
-    if (cachedOrStaticUrl) {
-      this.playHtml5Track({
-        ...track,
-        streamUrl: cachedOrStaticUrl,
-        source: track._cachedSource || 'apple'
-      });
-      return;
-    }
-
-    const query = track.searchQuery || `${track.title} ${track.artist}`.replace(/\(.*?\)/g, '').trim();
-
     try {
-      let candidates = await musicEngine.searchITunes(query);
-      if (!candidates || candidates.length === 0) {
-        candidates = await musicEngine.searchAudius(query);
-      }
-
+      const resolved = await musicEngine.resolveFullStream(track);
       if (attemptId !== this.playbackAttemptId) return;
 
-      const playable = candidates?.find(c => c.streamUrl);
-      if (playable) {
-        track._cachedStreamUrl = playable.streamUrl;
-        track._cachedSource = playable.source;
+      if (resolved?.streamUrl && !isPreviewUrl(resolved.streamUrl)) {
+        track._resolvedStreamUrl = resolved.streamUrl;
+        track._resolvedSource = resolved.source;
 
         const streamTrack = {
           ...track,
-          streamUrl: playable.streamUrl,
-          source: playable.source,
-          artwork: track.artwork || playable.artwork
+          streamUrl: resolved.streamUrl,
+          source: resolved.source || 'saavn',
+          duration: resolved.duration || track.duration,
+          artwork: track.artwork || resolved.artwork
         };
 
         this.currentTrack = streamTrack;
-        this.emit('track-change', { track: streamTrack });
-
-        if (reason && typeof window.showToast === 'function') {
-          const label = playable.source === 'apple' ? 'Apple Music Preview' : 'Audius Stream';
-          window.showToast(`Switched to ${label} for "${track.title}"`);
+        if (this.queueIndex >= 0 && this.queue[this.queueIndex]?.id === track.id) {
+          this.queue[this.queueIndex] = streamTrack;
         }
-
+        this.emit('source-change', { track: streamTrack });
         this.playHtml5Track(streamTrack);
         return;
       }
     } catch (e) {
-      console.warn('Audio stream fallback lookup failed:', e);
+      console.warn('Full stream resolution failed:', e);
     }
 
     if (attemptId !== this.playbackAttemptId) return;
+
+    if (!skipYouTubeFallback && (track.youtubeId || track.source === 'youtube')) {
+      this.playYouTubeTrack(track, attemptId);
+      return;
+    }
 
     this.isPlaying = false;
     this.emit('state-change', { isPlaying: false });

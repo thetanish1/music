@@ -258,7 +258,7 @@ export function renderExploreView(container) {
     while (picked.length < limit && discoveryQueryIdx < DISCOVERY_QUERIES.length) {
       const q = DISCOVERY_QUERIES[discoveryQueryIdx++];
       try {
-        const res = await musicEngine.search(q, 'itunes');
+        const res = await musicEngine.search(q, 'all');
         for (const t of res) {
           if (picked.length >= limit) break;
           if (!t.artwork) continue;

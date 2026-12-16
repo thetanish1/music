@@ -12,7 +12,13 @@ export function createTrackCard(track, onPlay, onAddPlaylist = null) {
     ? `${Math.floor(track.duration / 60)}:${String(Math.floor(track.duration % 60)).padStart(2, '0')}`
     : '--:--';
 
-  const sourceBadge = track.source === 'audius' ? 'Free Stream' : (track.source === 'youtube' ? 'YouTube' : 'Apple Music');
+  const sourceLabels = {
+    audius: 'Audius Full',
+    saavn: 'Full Audio',
+    direct: 'Direct Stream',
+    youtube: 'Full Track'
+  };
+  const sourceBadge = sourceLabels[track.source] || 'Full Track';
 
   const ytId = track.youtubeId || (track.id && track.id.startsWith('yt-') ? track.id.replace('yt-', '') : '');
   const fallbackYt = ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&q=80';
