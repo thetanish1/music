@@ -4,6 +4,10 @@ import { playerPersistence, DEFAULT_SETTINGS, EQ_PRESETS } from '../services/per
 import { offlineCache } from '../services/offlineCache.js';
 import { resolveTrackLyrics } from '../services/lrcParser.js';
 import { extractPaletteFromArtwork } from '../services/colorExtractor.js';
+import backgroundsManifest from '../data/backgrounds.manifest.json' with { type: 'json' };
+import { assignBackgrounds } from '../backgrounds/assignBackgrounds.js';
+import { getTrackCoverColor } from '../backgrounds/songProfile.js';
+import { getPhotoVariantUrl } from '../backgrounds/BackgroundRenderer.js';
 import {
   REPEAT_MODES,
   computeNextTransition,
@@ -57,6 +61,12 @@ class MusicPlayerStore extends EventTarget {
       palette: { primary: '#fa243c', bgStart: '#2a0910', bgEnd: '#12070d' },
       settings: { ...DEFAULT_SETTINGS },
 
+      backgroundPhotos: Array.isArray(backgroundsManifest?.photos) ? backgroundsManifest.photos : [],
+      bgSeed: 202612,
+      lockedBackgrounds: {},
+      coverColors: {},
+      backgroundAssignments: new Map(),
+
       isNowPlayingOpen: false,
       nowPlayingTab: 'artwork', // 'artwork' | 'lyrics' | 'queue'
       isSidePanelOpen: false,
@@ -92,6 +102,10 @@ class MusicPlayerStore extends EventTarget {
     this.state.playCounts = saved.playCounts;
     this.state.recentSearches = saved.recentSearches;
     this.state.downloadedIds = saved.downloadedIds;
+    this.state.bgSeed = saved.bgSeed || 202612;
+    this.state.lockedBackgrounds = saved.lockedBackgrounds || {};
+    this.recomputeBackgrounds();
+    this.warmCoverColors(tracks);
     this.state.volume = saved.playback.volume ?? 0.85;
     this.state.isMuted = Boolean(saved.playback.muted);
     this.state.isShuffled = Boolean(saved.playback.shuffle);
@@ -297,6 +311,7 @@ class MusicPlayerStore extends EventTarget {
     const nextIdx = this.state.queueIndex + 1;
     if (nextIdx >= 0 && nextIdx < this.state.queue.length) {
       mpAudioEngine.preloadNext(this.state.queue[nextIdx]);
+      this.cacheNextBackgroundOffline();
     }
   }
 
@@ -706,6 +721,100 @@ class MusicPlayerStore extends EventTarget {
     this.state.recentSearches = [];
     this.state.downloadedIds = [];
     this.emitState(['history', 'searches', 'downloads']);
+  }
+
+  async warmCoverColors(tracks) {
+    const updated = { ...this.state.coverColors };
+    let changed = false;
+    for (const t of tracks) {
+      const col = await getTrackCoverColor(t);
+      if (col && updated[t.id] !== col) {
+        updated[t.id] = col;
+        changed = true;
+      }
+    }
+    if (changed) {
+      this.state.coverColors = updated;
+      this.recomputeBackgrounds();
+      this.emitState(['backgrounds']);
+    }
+  }
+
+  recomputeBackgrounds() {
+    const queueIds = new Set(this.state.queue.map(t => t.id));
+    const orderedTracks = [
+      ...this.state.queue,
+      ...this.allTracks.filter(t => !queueIds.has(t.id))
+    ];
+    const { assignments } = assignBackgrounds(
+      orderedTracks,
+      this.state.backgroundPhotos,
+      this.state.bgSeed,
+      {
+        lockedPairings: this.state.lockedBackgrounds,
+        pureRandom: !this.state.settings.backgrounds?.matchTheme,
+        coverColors: this.state.coverColors
+      }
+    );
+    this.state.backgroundAssignments = assignments;
+  }
+
+  getBackgroundAssignment(trackId) {
+    if (!trackId) return null;
+    return this.state.backgroundAssignments.get(trackId) || null;
+  }
+
+  reshuffleBackgrounds() {
+    this.state.bgSeed = Math.floor(Math.random() * 900000000) + 100000;
+    playerPersistence.saveBackgroundState(this.state.bgSeed, this.state.lockedBackgrounds);
+    this.recomputeBackgrounds();
+    this.emitState(['backgrounds']);
+  }
+
+  lockBackground(trackId, photoId) {
+    if (!trackId || !photoId) return;
+    this.state.lockedBackgrounds = { ...this.state.lockedBackgrounds, [trackId]: photoId };
+    playerPersistence.saveBackgroundState(this.state.bgSeed, this.state.lockedBackgrounds);
+    this.recomputeBackgrounds();
+    this.emitState(['backgrounds']);
+  }
+
+  unlockBackground(trackId) {
+    if (!trackId) return;
+    const next = { ...this.state.lockedBackgrounds };
+    delete next[trackId];
+    this.state.lockedBackgrounds = next;
+    playerPersistence.saveBackgroundState(this.state.bgSeed, this.state.lockedBackgrounds);
+    this.recomputeBackgrounds();
+    this.emitState(['backgrounds']);
+  }
+
+  resetBackgroundPairings() {
+    this.state.lockedBackgrounds = {};
+    this.state.bgSeed = 202612;
+    playerPersistence.saveBackgroundState(this.state.bgSeed, this.state.lockedBackgrounds);
+    this.recomputeBackgrounds();
+    this.emitState(['backgrounds']);
+  }
+
+  updateBackgroundSettings(partial) {
+    const prev = this.state.settings.backgrounds || {};
+    const nextBg = { ...prev, ...partial };
+    this.updateSettings({ backgrounds: nextBg });
+    if ('matchTheme' in partial) {
+      this.recomputeBackgrounds();
+    }
+    this.emitState(['backgrounds', 'settings']);
+  }
+
+  cacheNextBackgroundOffline() {
+    const nextIdx = this.state.queueIndex + 1;
+    const nextTrack = this.state.queue[nextIdx];
+    const nextAssignment = nextTrack ? this.getBackgroundAssignment(nextTrack.id) : null;
+    if (nextAssignment?.photo && typeof window !== 'undefined') {
+      const url = getPhotoVariantUrl(nextAssignment.photo, window.innerWidth, window.devicePixelRatio);
+      offlineCache.cacheBackgroundVariant(url);
+    }
   }
 
   setSleepTimer(val) {

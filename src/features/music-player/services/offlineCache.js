@@ -56,6 +56,31 @@ class OfflineCacheService {
     }
   }
 
+  async cacheBackgroundVariant(url, maxBgEntries = 16) {
+    if (!url || typeof caches === 'undefined') return false;
+    try {
+      await this.ensureServiceWorker();
+      const cache = await caches.open(OFFLINE_CACHE_NAME);
+      const existing = await cache.match(url);
+      if (existing) return true;
+
+      const res = await fetch(url);
+      if (!res.ok) return false;
+      await cache.put(url, res.clone());
+
+      // Cap stored background variants cleanly
+      const allReq = await cache.keys();
+      const bgKeys = allReq.filter(r => r.url.includes('/music-player/backgrounds/'));
+      while (bgKeys.length > maxBgEntries) {
+        const oldest = bgKeys.shift();
+        await cache.delete(oldest);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async clearAll() {
     if (typeof caches === 'undefined') return;
     try {

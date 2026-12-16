@@ -95,6 +95,62 @@ export async function renderSettingsPage(container) {
         </div>
       </section>
 
+      <section style="padding:18px;border-radius:16px;background:var(--mp-bg-elevated);border:1px solid var(--mp-border);display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h2 style="margin:0;font-size:1.05rem;">Photo Backgrounds (${playerStore.state.backgroundPhotos.length} photos)</h2>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="mp-btn" id="mp-bg-reshuffle-btn">Reshuffle</button>
+            <button type="button" class="mp-btn" id="mp-bg-reset-btn">Reset Pairings</button>
+          </div>
+        </div>
+
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;">
+          <span>Enable Photo Backgrounds</span>
+          <input type="checkbox" id="mp-bg-enabled" ${s.backgrounds?.enabled ? 'checked' : ''} />
+        </label>
+
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;">
+          <span>Show subtle photo behind Main Library</span>
+          <input type="checkbox" id="mp-bg-main" ${s.backgrounds?.showInMainView ? 'checked' : ''} />
+        </label>
+
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;">
+          <span>Match photo to song theme (on) vs Pure random</span>
+          <input type="checkbox" id="mp-bg-match" ${s.backgrounds?.matchTheme ? 'checked' : ''} />
+        </label>
+
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;">
+          <span>Music reactive pulse (energetic tracks)</span>
+          <input type="checkbox" id="mp-bg-reactive" ${s.backgrounds?.musicReactive ? 'checked' : ''} />
+        </label>
+
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;">
+          <span>Ken Burns gentle zoom/pan</span>
+          <input type="checkbox" id="mp-bg-kb" ${s.backgrounds?.kenBurns ? 'checked' : ''} />
+        </label>
+
+        <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;">
+          <span>Static background (no motion)</span>
+          <input type="checkbox" id="mp-bg-static" ${s.backgrounds?.staticBackground ? 'checked' : ''} />
+        </label>
+
+        <label style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;">
+            <span>Background Intensity</span>
+            <strong id="mp-bg-int-val">${s.backgrounds?.intensity ?? 85}%</strong>
+          </div>
+          <input type="range" id="mp-bg-intensity" class="mp-range" min="0" max="100" step="5" value="${s.backgrounds?.intensity ?? 85}" />
+        </label>
+
+        <label style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;">
+            <span>Extra Background Blur</span>
+            <strong id="mp-bg-blur-val">${s.backgrounds?.blur ?? 4}px</strong>
+          </div>
+          <input type="range" id="mp-bg-blur" class="mp-range" min="0" max="24" step="1" value="${s.backgrounds?.blur ?? 4}" />
+        </label>
+      </section>
+
       <section style="padding:18px;border-radius:16px;background:var(--mp-bg-elevated);border:1px solid var(--mp-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div>
           <h2 style="margin:0 0 4px;font-size:1.05rem;">Offline Storage &amp; History</h2>
@@ -134,6 +190,27 @@ export async function renderSettingsPage(container) {
       nextBands[idx] = Number(e.target.value);
       playerStore.updateSettings({ eqBands: nextBands, eqPreset: 'custom' });
     });
+  });
+
+  container.querySelector('#mp-bg-reshuffle-btn')?.addEventListener('click', () => playerStore.reshuffleBackgrounds());
+  container.querySelector('#mp-bg-reset-btn')?.addEventListener('click', () => playerStore.resetBackgroundPairings());
+  container.querySelector('#mp-bg-enabled')?.addEventListener('change', (e) => playerStore.updateBackgroundSettings({ enabled: e.target.checked }));
+  container.querySelector('#mp-bg-main')?.addEventListener('change', (e) => playerStore.updateBackgroundSettings({ showInMainView: e.target.checked }));
+  container.querySelector('#mp-bg-match')?.addEventListener('change', (e) => playerStore.updateBackgroundSettings({ matchTheme: e.target.checked }));
+  container.querySelector('#mp-bg-reactive')?.addEventListener('change', (e) => playerStore.updateBackgroundSettings({ musicReactive: e.target.checked }));
+  container.querySelector('#mp-bg-kb')?.addEventListener('change', (e) => playerStore.updateBackgroundSettings({ kenBurns: e.target.checked }));
+  container.querySelector('#mp-bg-static')?.addEventListener('change', (e) => playerStore.updateBackgroundSettings({ staticBackground: e.target.checked }));
+  container.querySelector('#mp-bg-intensity')?.addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    const lbl = container.querySelector('#mp-bg-int-val');
+    if (lbl) lbl.textContent = `${val}%`;
+    playerStore.updateBackgroundSettings({ intensity: val });
+  });
+  container.querySelector('#mp-bg-blur')?.addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    const lbl = container.querySelector('#mp-bg-blur-val');
+    if (lbl) lbl.textContent = `${val}px`;
+    playerStore.updateBackgroundSettings({ blur: val });
   });
 
   container.querySelector('#mp-set-clear-btn')?.addEventListener('click', async () => {

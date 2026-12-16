@@ -9,7 +9,8 @@ import { renderMobileTabBar } from './components/MobileTabBar.js';
 import { renderMiniPlayer } from './components/MiniPlayer.js';
 import { renderDesktopPlayerBar, patchDesktopBarTime } from './components/DesktopPlayerBar.js';
 import { renderSideDrawer, patchLyricsActiveLine } from './components/SideDrawer.js';
-import { renderNowPlayingSheet, patchNowPlayingTime } from './components/NowPlayingSheet.js';
+import { renderNowPlayingSheet, patchNowPlayingTime, destroyNowPlayingBackground } from './components/NowPlayingSheet.js';
+import { BackgroundRenderer } from './backgrounds/BackgroundRenderer.js';
 import { openShortcutsDialog, closeDialog } from './components/ModalManager.js';
 import { closeContextMenu } from './components/ContextMenu.js';
 import { iconSvg } from './components/icons.js';
@@ -36,6 +37,7 @@ export async function mountMusicPlayer(hostElement, { onExit } = {}) {
     <div id="mp-live-region" class="mp-sr-only" aria-live="polite" aria-atomic="true"></div>
     <aside class="mp-sidebar" id="mp-sidebar"></aside>
     <main class="mp-main">
+      <div class="mp-main-bg-host" id="mp-main-bg-host"></div>
       <div id="mp-banner-host"></div>
       <header class="mp-topbar">
         <div class="mp-topbar-left">
@@ -68,6 +70,8 @@ export async function mountMusicPlayer(hostElement, { onExit } = {}) {
   const mobileMiniEl = shell.querySelector('#mp-mobile-mini');
   const mobileTabsEl = shell.querySelector('#mp-mobile-tabs');
   const nowPlayingEl = shell.querySelector('#mp-now-playing');
+  const mainBgHostEl = shell.querySelector('#mp-main-bg-host');
+  const mainBgRenderer = new BackgroundRenderer(mainBgHostEl, { subtle: true });
   const themeBtnEl = shell.querySelector('#mp-theme-toggle-btn');
   const liveRegionEl = shell.querySelector('#mp-live-region');
 
@@ -95,14 +99,32 @@ export async function mountMusicPlayer(hostElement, { onExit } = {}) {
       themeBtnEl.innerHTML = iconSvg(effTheme === 'dark' ? 'sun' : 'moon', 18);
     }
 
-    // Dynamic accent override when artwork accent mode is active
-    const customAccent = playerStore.state.settings.accentMode === 'artwork' && playerStore.state.palette?.primary
-      ? playerStore.state.palette.primary
+    // Dynamic accent override when artwork or active photo palette mode is active
+    const curAssign = playerStore.state.currentTrack
+      ? playerStore.getBackgroundAssignment(playerStore.state.currentTrack.id)
       : null;
-    if (customAccent) {
-      shell.style.setProperty('--mp-accent', customAccent);
+    const bgSettings = playerStore.state.settings.backgrounds || {};
+    const subtleActive = Boolean(bgSettings.enabled && bgSettings.showInMainView);
+    if (subtleActive) {
+      const pres = mainBgRenderer.update({
+        photo: curAssign?.photo || null,
+        track: playerStore.state.currentTrack,
+        fallbackArtwork: playerStore.state.currentTrack?.artwork || '',
+        isPlaying: playerStore.state.isPlaying,
+        isLyricsActive: false,
+        settings: { ...bgSettings, staticBackground: true }
+      });
+      if (pres?.accentHex) shell.style.setProperty('--mp-accent', pres.accentHex);
     } else {
-      shell.style.removeProperty('--mp-accent');
+      mainBgRenderer.update({ settings: { enabled: false } });
+      const customAccent = playerStore.state.settings.accentMode === 'artwork' && playerStore.state.palette?.primary
+        ? playerStore.state.palette.primary
+        : null;
+      if (customAccent) {
+        shell.style.setProperty('--mp-accent', customAccent);
+      } else {
+        shell.style.removeProperty('--mp-accent');
+      }
     }
   };
 
@@ -226,7 +248,7 @@ export async function mountMusicPlayer(hostElement, { onExit } = {}) {
       renderSideDrawer(drawerEl);
     }
 
-    if (keys.some(k => ['now-playing', 'track', 'playback-state', 'lyrics', 'queue', 'favourites', 'shuffle', 'repeat', 'volume', 'sleep', 'palette', 'settings'].includes(k))) {
+    if (keys.some(k => ['now-playing', 'track', 'playback-state', 'lyrics', 'queue', 'favourites', 'shuffle', 'repeat', 'volume', 'sleep', 'palette', 'settings', 'backgrounds'].includes(k))) {
       renderNowPlayingSheet(nowPlayingEl);
     }
   });
@@ -295,6 +317,8 @@ export async function mountMusicPlayer(hostElement, { onExit } = {}) {
     mediaQueryDark?.removeEventListener?.('change', onThemeChange);
     window.removeEventListener('keydown', onKeyDown);
     if (typeof pageCleanup === 'function') pageCleanup();
+    destroyNowPlayingBackground();
+    mainBgRenderer.destroy();
     closeContextMenu();
     closeDialog();
     mpAudioEngine.pause();

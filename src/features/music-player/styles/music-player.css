@@ -978,6 +978,102 @@
 }
 
 /* =========================================================================
+   PHOTO BACKGROUNDS (Dual-Layer Crossfade, Ken Burns, Contrast Scrims)
+   ========================================================================= */
+.mp-bg-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0b0b0f;
+}
+
+.mp-bg-stage.mp-bg-subtle {
+  opacity: 0.9;
+}
+
+.mp-bg-layer {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  opacity: 0;
+  transition: opacity 950ms ease;
+  will-change: opacity, transform;
+  transform: scale(1.04) translate3d(0, 0, 0);
+}
+
+.mp-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mp-bg-stage.mp-kb-active .mp-bg-layer.active {
+  animation: mpKenBurns 16s ease-in-out infinite alternate;
+}
+
+.mp-bg-stage.mp-reduced .mp-bg-layer {
+  animation: none !important;
+  transform: scale(1.01) translate3d(0, 0, 0) !important;
+}
+
+@keyframes mpKenBurns {
+  0% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(var(--mp-kb-x, 2%), var(--mp-kb-y, -2%), 0);
+  }
+}
+
+.mp-bg-blur-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transition: backdrop-filter 320ms ease;
+}
+
+.mp-bg-scrim-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transition: background 420ms ease;
+}
+
+.mp-np-bg-host {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.mp-np-ui-host {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.mp-main-bg-host {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.mp-main .mp-topbar,
+.mp-main .mp-scroll-view,
+.mp-main #mp-banner-host {
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================================================================
    TABLET LAYOUT (768px to 1199px)
    ========================================================================= */
 @media (max-width: 1199px) and (min-width: 768px) {
@@ -1176,8 +1272,30 @@
   }
 
   .mp-np-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+
+  .mp-np-left,
+  .mp-np-right {
+    min-width: 0;
+  }
+
+  .mp-np-header {
+    gap: 6px;
+  }
+
+  .mp-np-header .mp-icon-btn {
+    min-width: 36px;
+    min-height: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .mp-np-header .mp-seg-btn {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+    white-space: nowrap;
   }
 
   .mp-np-left {

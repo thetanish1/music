@@ -10,7 +10,11 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
-  if (!url.includes('/music-player/audio/') && !url.includes('/music-player/covers/')) {
+  if (
+    !url.includes('/music-player/audio/') &&
+    !url.includes('/music-player/covers/') &&
+    !url.includes('/music-player/backgrounds/')
+  ) {
     return;
   }
 

@@ -1,6 +1,7 @@
 import { iconSvg, escapeHtml } from './icons.js';
 import { playerStore } from '../store/playerStore.js';
 import { formatTime } from '../services/timeFormat.js';
+import { calculateContrastPresentation } from '../backgrounds/contrastScrim.js';
 
 let modalOverlay = null;
 let previousFocusedEl = null;
@@ -48,6 +49,7 @@ function showDialog(title, contentHtml, onMount = null) {
     }
     if (e.key === 'Escape') {
       e.preventDefault();
+      e.stopPropagation();
       closeDialog();
       document.removeEventListener('keydown', onKey);
     }
@@ -129,6 +131,10 @@ export function openAddToPlaylistDialog(track) {
 
 export function openTrackInfoDialog(track) {
   if (!track) return;
+  const assign = playerStore.getBackgroundAssignment(track.id);
+  const photo = assign?.photo;
+  const pres = photo ? calculateContrastPresentation(photo) : null;
+
   showDialog(
     'Song Info',
     `
@@ -139,14 +145,41 @@ export function openTrackInfoDialog(track) {
           <div style="color:var(--mp-text-secondary);font-size:0.88rem;">${escapeHtml(track.artist)}</div>
         </div>
       </div>
-      <dl style="display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:0.85rem;margin:0;">
+      <dl style="display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:0.85rem;margin:0 0 16px;">
         <dt style="color:var(--mp-text-muted);">Album</dt><dd style="margin:0;">${escapeHtml(track.album)}</dd>
         <dt style="color:var(--mp-text-muted);">Genre</dt><dd style="margin:0;">${escapeHtml(track.genre)}</dd>
         <dt style="color:var(--mp-text-muted);">Year</dt><dd style="margin:0;">${escapeHtml(track.year || '2025')}</dd>
         <dt style="color:var(--mp-text-muted);">Duration</dt><dd style="margin:0;">${formatTime(track.duration)}</dd>
         <dt style="color:var(--mp-text-muted);">Lyrics</dt><dd style="margin:0;">${track.lrcLyrics ? 'Time-synced LRC' : (track.plainLyrics ? 'Plain text' : 'Instrumental / None')}</dd>
       </dl>
-    `
+
+      <div style="padding:12px;border-radius:12px;background:var(--mp-bg-elevated);border:1px solid var(--mp-border);">
+        <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--mp-accent);margin-bottom:6px;">Now Showing Background</div>
+        ${photo ? `
+          <div style="font-weight:600;font-size:0.9rem;">${escapeHtml(photo.caption)}</div>
+          <div style="font-size:0.78rem;color:var(--mp-text-muted);margin:2px 0 8px;">${escapeHtml(photo.fileName)} · Contrast ${pres?.verifiedContrast}:1 (WCAG AA)</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            ${photo.tags.map(t => `<span style="font-size:0.72rem;padding:2px 8px;border-radius:999px;background:var(--mp-surface-hover);">${escapeHtml(t)}</span>`).join('')}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="mp-btn mp-info-lock-bg">${assign.locked ? 'Unlock Photo' : 'Lock this photo to song'}</button>
+            <button type="button" class="mp-btn mp-info-reshuffle-bg">Reshuffle backgrounds</button>
+          </div>
+        ` : `<div style="font-size:0.84rem;color:var(--mp-text-muted);">Cover-art gradient backdrop</div>`}
+      </div>
+    `,
+    (root) => {
+      root.querySelector('.mp-info-lock-bg')?.addEventListener('click', () => {
+        if (!photo) return;
+        if (assign.locked) playerStore.unlockBackground(track.id);
+        else playerStore.lockBackground(track.id, photo.id);
+        openTrackInfoDialog(track);
+      });
+      root.querySelector('.mp-info-reshuffle-bg')?.addEventListener('click', () => {
+        playerStore.reshuffleBackgrounds();
+        openTrackInfoDialog(track);
+      });
+    }
   );
 }
 

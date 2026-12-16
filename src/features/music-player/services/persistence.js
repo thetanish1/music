@@ -22,7 +22,17 @@ export const DEFAULT_SETTINGS = {
   quality: 'lossless', // 'high' | 'lossless' | 'data-saver'
   language: PLAYER_BRAND.defaultLanguage,
   reduceMotion: false,
-  visualizerEnabled: true
+  visualizerEnabled: true,
+  backgrounds: {
+    enabled: true,
+    showInMainView: false,
+    matchTheme: true,
+    musicReactive: false,
+    kenBurns: true,
+    staticBackground: false,
+    intensity: 85,
+    blur: 4
+  }
 };
 
 /**
@@ -69,10 +79,16 @@ export class PlayerPersistence {
       settings: {
         ...DEFAULT_SETTINGS,
         ...savedSettings,
+        backgrounds: {
+          ...DEFAULT_SETTINGS.backgrounds,
+          ...(savedSettings?.backgrounds || {})
+        },
         eqBands: Array.isArray(savedSettings?.eqBands) && savedSettings.eqBands.length === 10
           ? savedSettings.eqBands
           : [...DEFAULT_SETTINGS.eqBands]
       },
+      bgSeed: this.read('bgSeed', 202612),
+      lockedBackgrounds: this.read('lockedBackgrounds', {}),
       playback: this.read('playback', {
         currentTrackId: null,
         position: 0,
@@ -123,6 +139,11 @@ export class PlayerPersistence {
 
   saveDownloadedIds(ids) {
     this.write('downloadedIds', ids);
+  }
+
+  saveBackgroundState(bgSeed, lockedBackgrounds) {
+    this.write('bgSeed', bgSeed);
+    this.write('lockedBackgrounds', lockedBackgrounds || {});
   }
 
   clearAllCacheAndHistory() {
