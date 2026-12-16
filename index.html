@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AURA SPATIAL | Next-Gen Spatial UI Music Player</title>
+  <meta name="description" content="Experience music in immersive Spatial UI. Stream millions of free songs with 3D binaural spatial audio, reactive ambient lighting, and VisionOS-inspired design.">
+  
+  <!-- Modern Typography Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- YouTube IFrame API for global free music playback -->
+  <script src="https://www.youtube.com/iframe_api" async></script>
+</head>
+<body class="spatial-root theme-nebula">
+  <!-- Dynamic Spatial Ambient Aura Background (Canvas + CSS Mesh) -->
+  <div id="spatial-canvas-container" class="spatial-canvas-container">
+    <canvas id="ambient-canvas"></canvas>
+    <div class="ambient-mesh-overlay"></div>
+    <div class="spatial-grid-floor"></div>
+  </div>
+
+  <!-- Floating YouTube Stream Host (kept in-viewport so browser allows playback) -->
+  <div id="youtube-stream-host" class="youtube-stream-host">
+    <div class="yt-host-bar">
+      <span>YouTube Stream</span>
+      <button type="button" id="yt-host-minimize-btn" title="Minimize Mini Player">_</button>
+    </div>
+    <div id="yt-player-mount" class="yt-player-mount">
+      <div id="yt-player-container"></div>
+    </div>
+  </div>
+
+  <!-- Primary Application Wrapper -->
+  <div id="app" class="spatial-app">
+    <!-- Top Spatial Navigation Bar -->
+    <header id="spatial-header" class="spatial-header glass-panel">
+      <!-- Injected by Header component -->
+    </header>
+
+    <!-- Main Spatial Workspace (Split View) -->
+    <main class="spatial-main-container">
+      <!-- VisionOS Floating Sidebar / Dock -->
+      <aside id="spatial-sidebar" class="spatial-sidebar glass-panel">
+        <!-- Injected by Sidebar component -->
+      </aside>
+
+      <!-- Center Dynamic Viewport -->
+      <section id="spatial-viewport" class="spatial-viewport">
+        <!-- Views: Explore, Search, Liked, Playlists, Spatial Stage -->
+        <div id="view-container" class="view-container"></div>
+      </section>
+
+      <!-- Right Spatial Floating Sidecar (Queue, Lyrics, Spatial FX) -->
+      <aside id="spatial-sidecar" class="spatial-sidecar glass-panel">
+        <!-- Tabbed sidecar: Up Next Queue, Dynamic Lyrics, 3D Spatial Audio Controls -->
+      </aside>
+    </main>
+
+    <!-- Bottom Spatial Floating Player Dock -->
+    <footer id="spatial-player-dock" class="spatial-player-dock glass-panel">
+      <!-- Injected by Player component -->
+    </footer>
+  </div>
+
+  <!-- Spatial Modals & Floating Overlays -->
+  <div id="modal-container" class="modal-container"></div>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Main Application Script -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

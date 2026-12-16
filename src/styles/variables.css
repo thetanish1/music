@@ -1,0 +1,92 @@
+:root {
+  /* Spatial UI Color System */
+  --bg-dark: #07090e;
+  --bg-deep: #0b0f19;
+  --bg-surface: rgba(18, 24, 38, 0.65);
+  
+  /* VisionOS Glass Properties */
+  --glass-bg: rgba(22, 28, 45, 0.45);
+  --glass-bg-hover: rgba(30, 40, 65, 0.6);
+  --glass-bg-active: rgba(45, 60, 95, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-hover: rgba(255, 255, 255, 0.25);
+  --glass-border-specular: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.15) 100%);
+  --glass-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  --glass-shadow-elevated: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 25px rgba(120, 119, 198, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+  --glass-blur: 24px;
+  --glass-radius-sm: 12px;
+  --glass-radius-md: 18px;
+  --glass-radius-lg: 24px;
+  --glass-radius-xl: 32px;
+  --glass-radius-full: 9999px;
+
+  /* Accent & Reactive Aura Tokens */
+  --aura-primary: #8b5cf6;
+  --aura-secondary: #06b6d4;
+  --aura-tertiary: #ec4899;
+  --aura-glow: rgba(139, 92, 246, 0.35);
+  --accent-cyan: #38bdf8;
+  --accent-purple: #a855f7;
+  --accent-pink: #f43f5e;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  
+  /* Text & Hierarchy */
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.75);
+  --text-tertiary: rgba(255, 255, 255, 0.45);
+  --text-muted: rgba(255, 255, 255, 0.28);
+
+  /* Typography */
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* 3D Depth & Spatial Coordinates */
+  --perspective: 1200px;
+  --transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-bounce: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-spatial: transform 0.15s ease-out, box-shadow 0.25s ease-out;
+
+  /* Header & Dock Dimensions (Compact & Refined) */
+  --header-height: 50px;
+  --player-dock-height: 66px;
+  --sidebar-width: 185px;
+  --sidecar-width: 250px;
+}
+
+/* Color Themes */
+.theme-nebula {
+  --aura-primary: #8b5cf6;
+  --aura-secondary: #06b6d4;
+  --aura-tertiary: #ec4899;
+  --aura-glow: rgba(139, 92, 246, 0.4);
+}
+
+.theme-cyberpunk {
+  --aura-primary: #ec4899;
+  --aura-secondary: #06b6d4;
+  --aura-tertiary: #eab308;
+  --aura-glow: rgba(236, 72, 153, 0.45);
+}
+
+.theme-zen {
+  --aura-primary: #10b981;
+  --aura-secondary: #06b6d4;
+  --aura-tertiary: #34d399;
+  --aura-glow: rgba(16, 185, 129, 0.4);
+}
+
+.theme-sunset {
+  --aura-primary: #f97316;
+  --aura-secondary: #ec4899;
+  --aura-tertiary: #8b5cf6;
+  --aura-glow: rgba(249, 115, 22, 0.4);
+}
+
+.theme-vision-white {
+  --aura-primary: #60a5fa;
+  --aura-secondary: #94a3b8;
+  --aura-tertiary: #cbd5e1;
+  --aura-glow: rgba(96, 165, 250, 0.35);
+}
