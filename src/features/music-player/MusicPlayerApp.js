@@ -35,6 +35,7 @@ export async function mountMusicPlayer(hostElement, { onExit } = {}) {
   shell.id = 'mp-apple-shell';
   shell.innerHTML = `
     <div id="mp-live-region" class="mp-sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div class="mp-ai-edge-glow" id="mp-ai-edge-glow" aria-hidden="true"></div>
     <aside class="mp-sidebar" id="mp-sidebar"></aside>
     <main class="mp-main">
       <div class="mp-main-bg-host" id="mp-main-bg-host"></div>
@@ -247,6 +248,26 @@ export async function mountMusicPlayer(hostElement, { onExit } = {}) {
 
     syncShellChrome();
     renderBanners();
+
+    if (keys.includes('playback-state')) {
+      const aiGlow = shell.querySelector('#mp-ai-edge-glow');
+      if (aiGlow) {
+        aiGlow.classList.toggle('is-playing', Boolean(state.isPlaying));
+        aiGlow.classList.remove('is-pulse');
+        void aiGlow.offsetWidth;
+        aiGlow.classList.add('is-pulse');
+        clearTimeout(aiGlow._pulseTimer);
+        aiGlow._pulseTimer = setTimeout(() => aiGlow.classList.remove('is-pulse'), 1350);
+      }
+      desktopBarEl?.classList.toggle('mp-ai-active', Boolean(state.isPlaying));
+      desktopBarEl?.classList.remove('mp-ai-pulse');
+      void desktopBarEl?.offsetWidth;
+      desktopBarEl?.classList.add('mp-ai-pulse');
+      clearTimeout(desktopBarEl?._pulseTimer);
+      if (desktopBarEl) {
+        desktopBarEl._pulseTimer = setTimeout(() => desktopBarEl.classList.remove('mp-ai-pulse'), 1350);
+      }
+    }
 
     if (keys.includes('track') && state.currentTrack && liveRegionEl) {
       liveRegionEl.textContent = `Now playing: ${state.currentTrack.title} by ${state.currentTrack.artist}`;

@@ -235,6 +235,34 @@ function initApp() {
     }
   });
 
+  // Apple Intelligence AI gradient glow on Aura play/pause
+  const auraAiGlow = document.createElement('div');
+  auraAiGlow.id = 'aura-ai-edge-glow';
+  auraAiGlow.className = 'aura-ai-edge-glow';
+  auraAiGlow.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(auraAiGlow);
+  let auraPulseTimer = null;
+
+  window.addEventListener('aura:audio-state-change', (e) => {
+    const playing = Boolean(e.detail?.isPlaying);
+    const dock = document.querySelector('.spatial-player-dock');
+    auraAiGlow.classList.toggle('is-playing', playing);
+    auraAiGlow.classList.remove('is-pulse');
+    void auraAiGlow.offsetWidth;
+    auraAiGlow.classList.add('is-pulse');
+    if (dock) {
+      dock.classList.toggle('ai-active', playing);
+      dock.classList.remove('ai-pulse');
+      void dock.offsetWidth;
+      dock.classList.add('ai-pulse');
+    }
+    clearTimeout(auraPulseTimer);
+    auraPulseTimer = setTimeout(() => {
+      auraAiGlow.classList.remove('is-pulse');
+      dock?.classList.remove('ai-pulse');
+    }, 1350);
+  });
+
   console.log('🌌 AURA SPATIAL Music Player ready.');
 }
 

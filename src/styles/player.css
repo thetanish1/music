@@ -358,3 +358,106 @@
     display: none;
   }
 }
+
+/* Apple Intelligence AI Gradient Glow for Aura Player (Play & Pause reactive) */
+@property --aura-ai-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes aura-ai-spin {
+  to {
+    --aura-ai-angle: 360deg;
+  }
+}
+
+@keyframes aura-ai-bloom {
+  0% {
+    opacity: 0.95;
+    filter: blur(22px) saturate(1.45);
+  }
+  100% {
+    opacity: 0.32;
+    filter: blur(14px) saturate(1.2);
+  }
+}
+
+.aura-ai-edge-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--aura-ai-angle),
+    #bc82f3,
+    #f5b9ea,
+    #8d99ff,
+    #aa6eee,
+    #ff6778,
+    #ffba71,
+    #c686ff,
+    #bc82f3
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  filter: blur(14px) saturate(1.25);
+  transition: opacity 0.45s ease;
+}
+
+.aura-ai-edge-glow.is-playing {
+  opacity: 0.32;
+  animation: aura-ai-spin 4s linear infinite;
+}
+
+.aura-ai-edge-glow.is-pulse {
+  opacity: 0.92;
+  animation: aura-ai-spin 2.2s linear infinite, aura-ai-bloom 1.35s ease-out forwards;
+}
+
+.spatial-player-dock::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--aura-ai-angle),
+    #bc82f3,
+    #f5b9ea,
+    #8d99ff,
+    #ff6778,
+    #ffba71,
+    #bc82f3
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.spatial-player-dock.ai-active::before {
+  opacity: 0.55;
+  animation: aura-ai-spin 4s linear infinite;
+}
+
+.spatial-player-dock.ai-pulse::before {
+  opacity: 1;
+  animation: aura-ai-spin 2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura-ai-edge-glow,
+  .spatial-player-dock::before {
+    animation: none !important;
+  }
+}

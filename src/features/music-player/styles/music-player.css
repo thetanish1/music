@@ -1822,3 +1822,111 @@
   font-size: 1.1rem;
   cursor: pointer;
 }
+
+/* Apple Intelligence AI Gradient Glow (Skiper 86 inspired, Play & Pause reactive) */
+@property --mp-ai-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes mp-ai-spin {
+  to {
+    --mp-ai-angle: 360deg;
+  }
+}
+
+@keyframes mp-ai-bloom {
+  0% {
+    opacity: 0.95;
+    filter: blur(22px) saturate(1.45);
+  }
+  100% {
+    opacity: 0.34;
+    filter: blur(14px) saturate(1.2);
+  }
+}
+
+.mp-ai-edge-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--mp-ai-angle),
+    #bc82f3,
+    #f5b9ea,
+    #8d99ff,
+    #aa6eee,
+    #ff6778,
+    #ffba71,
+    #c686ff,
+    #bc82f3
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  filter: blur(14px) saturate(1.25);
+  transition: opacity 0.45s ease;
+}
+
+.mp-ai-edge-glow.is-playing {
+  opacity: 0.34;
+  animation: mp-ai-spin 4s linear infinite;
+}
+
+.mp-ai-edge-glow.is-pulse {
+  opacity: 0.92;
+  animation: mp-ai-spin 2.2s linear infinite, mp-ai-bloom 1.35s ease-out forwards;
+}
+
+.mp-desktop-bar::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--mp-ai-angle),
+    #bc82f3,
+    #f5b9ea,
+    #8d99ff,
+    #ff6778,
+    #ffba71,
+    #bc82f3
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.mp-desktop-bar.mp-ai-active::before {
+  opacity: 0.55;
+  animation: mp-ai-spin 4s linear infinite;
+}
+
+.mp-desktop-bar.mp-ai-pulse::before {
+  opacity: 1;
+  animation: mp-ai-spin 2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-ai-edge-glow,
+  .mp-desktop-bar::before {
+    animation: none !important;
+  }
+}
+
+.mp-shell.mp-reduce-motion .mp-ai-edge-glow,
+.mp-shell.mp-reduce-motion .mp-desktop-bar::before {
+  animation: none !important;
+}
