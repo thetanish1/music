@@ -286,13 +286,13 @@ export async function renderSearchPage(container, initialQuery = '') {
       </div>
       <div class="mp-search-tools-row">
         <select id="mp-filter-lang" aria-label="Filter by language" class="mp-filter-select">
-          <option value="all">All Languages</option>
+          <option value="all">Lang: All</option>
           <option value="hindi">Hindi</option>
           <option value="punjabi">Punjabi</option>
           <option value="english">English</option>
         </select>
         <select id="mp-filter-era" aria-label="Filter by era" class="mp-filter-select">
-          <option value="all">All Eras</option>
+          <option value="all">Era: All</option>
           <option value="60s-80s">60s–80s</option>
           <option value="90s">90s</option>
           <option value="2000s">2000s</option>
@@ -300,7 +300,7 @@ export async function renderSearchPage(container, initialQuery = '') {
           <option value="2020s">2020s</option>
         </select>
         <select id="mp-filter-genre" aria-label="Filter by genre" class="mp-filter-select">
-          <option value="all">All Genres</option>
+          <option value="all">Genre: All</option>
           <option value="bollywood">Bollywood</option>
           <option value="romantic">Romantic</option>
           <option value="party">Party</option>
@@ -311,25 +311,21 @@ export async function renderSearchPage(container, initialQuery = '') {
           <option value="lofi">Lo-Fi</option>
         </select>
         <select id="mp-filter-source" aria-label="Filter by source" class="mp-filter-select">
-          <option value="all">All Sources</option>
-          <option value="local">Local Library</option>
-          <option value="apple">Apple Music</option>
+          <option value="all">Source: All</option>
+          <option value="local">Local</option>
+          <option value="apple">Apple</option>
           <option value="jamendo">Jamendo</option>
           <option value="audius">Audius</option>
           <option value="youtube">YouTube</option>
         </select>
         <select id="mp-sort-by" aria-label="Sort results" class="mp-filter-select">
-          <option value="relevance">Sort: Relevance</option>
-          <option value="newest">Sort: Newest</option>
-          <option value="popularity">Sort: Popularity</option>
+          <option value="relevance">Sort: Best</option>
+          <option value="newest">Newest</option>
+          <option value="popularity">Popular</option>
         </select>
-        <button type="button" class="mp-btn" id="mp-apple-signin-btn">
-          ${playerStore.state.musicKitAuthorized ? 'Apple Music Signed In' : 'Sign in with Apple Music for full songs'}
+        <button type="button" class="mp-btn mp-filter-select" id="mp-apple-signin-btn">
+          ${playerStore.state.musicKitAuthorized ? 'Apple Signed In' : 'Apple Music'}
         </button>
-      </div>
-      <div class="mp-yt-paste-row">
-        <input id="mp-yt-link-input" type="url" placeholder="Paste a YouTube link (official embed, 0 quota)" aria-label="Paste a YouTube link" />
-        <button type="button" class="mp-btn mp-btn-primary" id="mp-yt-link-btn">Watch Embed</button>
       </div>
     </div>
     <div id="mp-search-results"></div>
@@ -351,17 +347,6 @@ export async function renderSearchPage(container, initialQuery = '') {
   });
   container.querySelector('#mp-apple-signin-btn')?.addEventListener('click', () => {
     playerStore.signInAppleMusic();
-  });
-  container.querySelector('#mp-yt-link-btn')?.addEventListener('click', async () => {
-    const inp = container.querySelector('#mp-yt-link-input');
-    const val = inp?.value?.trim();
-    if (!val) return;
-    try {
-      await playerStore.resolveYouTubeLink(val);
-    } catch (err) {
-      playerStore.state.errorBanner = err.message;
-      playerStore.emitState(['error']);
-    }
   });
 
   const input = container.querySelector('#mp-search-input');
