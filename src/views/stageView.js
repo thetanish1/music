@@ -3,6 +3,22 @@ import { visualizer3D, VISUALIZER_MODES } from '../spatial/visualizer3d.js';
 import { audioEngine, REPEAT_MODES } from '../audio/audioEngine.js';
 import { spatialAudio } from '../audio/spatialAudio.js';
 import { storage } from '../services/storage.js';
+import backgroundsManifest from '../features/music-player/data/backgrounds.manifest.json' with { type: 'json' };
+
+function resolveStageBlurBg(track, fallbackArt) {
+  const photos = backgroundsManifest?.photos;
+  if (Array.isArray(photos) && photos.length > 0 && track?.id) {
+    let hash = 0;
+    const str = String(track.id);
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
+    }
+    const photo = photos[Math.abs(hash) % photos.length];
+    const rel = photo?.variants?.webp?.['1080'] || photo?.variants?.webp?.['640'];
+    if (rel) return `./${String(rel).replace(/^\/+/, '')}`;
+  }
+  return track?.artwork || fallbackArt;
+}
 
 let stageCleanup = null;
 
@@ -20,8 +36,14 @@ export function renderStageView(container) {
     : 'Aura Spatial Audio';
   const isLiked = current ? storage.isLiked(current.id) : false;
 
+  const initialBlurBg = resolveStageBlurBg(current, initialArt);
+
   container.innerHTML = `
     <div class="spatial-stage-wrap">
+      <!-- Blurred Song Background Layer -->
+      <div class="stage-blur-bg-layer" id="stage-blur-bg" style="background-image: url('${initialBlurBg}');"></div>
+      <div class="stage-blur-scrim"></div>
+
       <!-- 3D Canvas Host -->
       <canvas id="stage-visualizer-canvas"></canvas>
 
@@ -295,9 +317,14 @@ export function renderStageView(container) {
     const t = e.detail?.track;
     if (!t) return;
     const art = container.querySelector('#stage-center-art');
+    const blurBg = container.querySelector('#stage-blur-bg');
     const title = container.querySelector('#stage-center-title');
     const artist = container.querySelector('#stage-center-artist');
     const ytFallback = t.youtubeId ? `https://i.ytimg.com/vi/${t.youtubeId}/hqdefault.jpg` : fallbackImg;
+
+    if (blurBg) {
+      blurBg.style.backgroundImage = `url('${resolveStageBlurBg(t, ytFallback)}')`;
+    }
 
     if (art) {
       art.onerror = () => { art.onerror = null; art.src = ytFallback; };
