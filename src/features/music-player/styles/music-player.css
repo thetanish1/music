@@ -1226,6 +1226,38 @@
     padding-top: env(safe-area-inset-top);
   }
 
+  #mp-help-btn {
+    display: none;
+  }
+
+  #mp-switch-aura-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 4px 10px !important;
+    min-height: 32px !important;
+    font-size: 0.74rem !important;
+  }
+
+  .mp-search-tools-row {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    justify-content: flex-start !important;
+    width: 100%;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .mp-search-tools-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mp-filter-select {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    min-height: 32px;
+  }
+
   .mp-scroll-view {
     padding: 16px 16px calc(136px + env(safe-area-inset-bottom));
   }
