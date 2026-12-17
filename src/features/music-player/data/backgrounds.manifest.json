@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-16T06:25:09.494Z",
+  "generatedAt": "2026-12-17T12:50:01.719Z",
   "avifSupported": false,
-  "count": 11,
+  "count": 17,
   "skippedCount": 0,
   "skipped": [],
   "photos": [
@@ -602,6 +602,288 @@
         "warm",
         "vibrant",
         "moody"
+      ]
+    },
+    {
+      "id": "bg-12-media_1797511692530_1673",
+      "fileName": "media_1797511692530_16735888.jpg",
+      "hash": "4f4f4dafa6348fd8",
+      "width": 735,
+      "height": 438,
+      "aspectRatio": 1.678,
+      "caption": "media_1797511692530_16735888",
+      "excluded": false,
+      "genreHints": [],
+      "tags": [
+        "warm",
+        "vibrant",
+        "sunset"
+      ],
+      "mood": "warm",
+      "lqip": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACwAwCdASoYAA4APt1cp0yopSOiMAgBEBuJZgCdMoAC+NgB9QHpgAD+V3uRpEqE4IL5rPvgZfr/E9RPQ5iXkdNXAWAXa7Qs7n5mH1QHoksi5300EzmefUoBnS2PK8AA",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-12-media_1797511692530_1673-640.webp",
+          "1080": "music-player/backgrounds/bg-12-media_1797511692530_1673-1080.webp",
+          "1920": "music-player/backgrounds/bg-12-media_1797511692530_1673-1920.webp",
+          "2560": "music-player/backgrounds/bg-12-media_1797511692530_1673-2560.webp"
+        }
+      },
+      "dominantColor": "#e9a28a",
+      "palette": [
+        "#e9a28a",
+        "#fdb863",
+        "#4c4339",
+        "#986527",
+        "#a87759"
+      ],
+      "brightness": 0.537,
+      "saturation": 0.506,
+      "warmth": "warm",
+      "warmthScore": 0.369,
+      "contrast": 0.614,
+      "busyness": 0.187,
+      "timeOfDay": "sunset",
+      "autoTags": [
+        "warm",
+        "vibrant"
+      ]
+    },
+    {
+      "id": "bg-13-media_1797511692563_892e",
+      "fileName": "media_1797511692563_892ed53f.jpg",
+      "hash": "941444f963a3df28",
+      "width": 736,
+      "height": 520,
+      "aspectRatio": 1.415,
+      "caption": "media_1797511692563_892ed53f",
+      "excluded": false,
+      "genreHints": [],
+      "tags": [
+        "warm",
+        "calm",
+        "dreamy",
+        "sunset"
+      ],
+      "mood": "warm",
+      "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAACQBACdASoYABEAPt1eqE6opKOiMBgIARAbiWMAtOgPQ0Kd8f7YH1OqX0pe7wAA/hHw9geUNPk7IprEtaAviPhkmE4c6kEa38tCdrtJqHy88AAkUvJQZQdR/JMUc11AAAA=",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-13-media_1797511692563_892e-640.webp",
+          "1080": "music-player/backgrounds/bg-13-media_1797511692563_892e-1080.webp",
+          "1920": "music-player/backgrounds/bg-13-media_1797511692563_892e-1920.webp",
+          "2560": "music-player/backgrounds/bg-13-media_1797511692563_892e-2560.webp"
+        }
+      },
+      "dominantColor": "#475628",
+      "palette": [
+        "#475628",
+        "#d9d3c2",
+        "#9dbac3",
+        "#657a5b",
+        "#868839"
+      ],
+      "brightness": 0.52,
+      "saturation": 0.306,
+      "warmth": "warm",
+      "warmthScore": 0.09,
+      "contrast": 0.592,
+      "busyness": 0.221,
+      "timeOfDay": "sunset",
+      "autoTags": [
+        "warm",
+        "calm",
+        "dreamy"
+      ]
+    },
+    {
+      "id": "bg-14-media_1797511692571_9f0a",
+      "fileName": "media_1797511692571_9f0ae488.jpg",
+      "hash": "ba1ae9d0bb7fffb5",
+      "width": 735,
+      "height": 520,
+      "aspectRatio": 1.413,
+      "caption": "media_1797511692571_9f0ae488",
+      "excluded": false,
+      "genreHints": [],
+      "tags": [
+        "cool",
+        "vibrant",
+        "calm",
+        "day"
+      ],
+      "mood": "cool",
+      "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAADQBACdASoYABEAPt1epkyopSOiMAgBEBuJZACxHt686CflLyCsZJoJircit7qAAAD+uUjpBNqKlNrmcvNuFFb+6IjFafjXoTyXTXHwgoybqmxxL29bHa76/bXfqDt97soqRIX0scEi+GNqZBbg16c/FNIAAA==",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-14-media_1797511692571_9f0a-640.webp",
+          "1080": "music-player/backgrounds/bg-14-media_1797511692571_9f0a-1080.webp",
+          "1920": "music-player/backgrounds/bg-14-media_1797511692571_9f0a-1920.webp",
+          "2560": "music-player/backgrounds/bg-14-media_1797511692571_9f0a-2560.webp"
+        }
+      },
+      "dominantColor": "#125ca3",
+      "palette": [
+        "#125ca3",
+        "#597842",
+        "#f7fafd",
+        "#c7d9eb",
+        "#3478ba"
+      ],
+      "brightness": 0.534,
+      "saturation": 0.481,
+      "warmth": "cool",
+      "warmthScore": -0.209,
+      "contrast": 0.705,
+      "busyness": 0.265,
+      "timeOfDay": "day",
+      "autoTags": [
+        "cool",
+        "vibrant",
+        "calm"
+      ]
+    },
+    {
+      "id": "bg-15-media_1797511692577_2df8",
+      "fileName": "media_1797511692577_2df86141.jpg",
+      "hash": "65ca7bf7e05ac0e4",
+      "width": 640,
+      "height": 360,
+      "aspectRatio": 1.778,
+      "caption": "media_1797511692577_2df86141",
+      "excluded": false,
+      "genreHints": [],
+      "tags": [
+        "warm",
+        "vibrant",
+        "energetic",
+        "moody",
+        "sunset"
+      ],
+      "mood": "warm",
+      "lqip": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADwAwCdASoYAA4APt1cp0yopSOiMAgBEBuJaACdABZBY73j0QZZ9UFAAP6vImEaJiAGs4thZoM6lfyaCf3bM22wtSc+bIqnlM8S1ZNB6sJZuZwat8fSr58A8Zwnr+E9jcGOa2YNcHDL2AAA",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-15-media_1797511692577_2df8-640.webp",
+          "1080": "music-player/backgrounds/bg-15-media_1797511692577_2df8-1080.webp",
+          "1920": "music-player/backgrounds/bg-15-media_1797511692577_2df8-1920.webp",
+          "2560": "music-player/backgrounds/bg-15-media_1797511692577_2df8-2560.webp"
+        }
+      },
+      "dominantColor": "#050304",
+      "palette": [
+        "#050304",
+        "#e2cd72",
+        "#372717",
+        "#886737",
+        "#c5c4c6"
+      ],
+      "brightness": 0.366,
+      "saturation": 0.402,
+      "warmth": "warm",
+      "warmthScore": 0.177,
+      "contrast": 0.882,
+      "busyness": 0.378,
+      "timeOfDay": "sunset",
+      "autoTags": [
+        "warm",
+        "vibrant",
+        "energetic",
+        "moody"
+      ]
+    },
+    {
+      "id": "bg-16-media_1797511692596_be17",
+      "fileName": "media_1797511692596_be17290a.jpg",
+      "hash": "b4dd0bb23d246cc4",
+      "width": 736,
+      "height": 414,
+      "aspectRatio": 1.778,
+      "caption": "media_1797511692596_be17290a",
+      "excluded": false,
+      "genreHints": [],
+      "tags": [
+        "warm",
+        "vibrant",
+        "sunset"
+      ],
+      "mood": "warm",
+      "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASoYAA0APt1apkyopSOiMAgBEBuJaACdMoABKiJ/ZNntEwAA9vZfqTvLfb4E4bwOxL3+fiLAPIBeLupHnFOQ15AhmxUEEhpIL7gLJvH0QQfCeLVms8WaHgkJcAA=",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-16-media_1797511692596_be17-640.webp",
+          "1080": "music-player/backgrounds/bg-16-media_1797511692596_be17-1080.webp",
+          "1920": "music-player/backgrounds/bg-16-media_1797511692596_be17-1920.webp",
+          "2560": "music-player/backgrounds/bg-16-media_1797511692596_be17-2560.webp"
+        }
+      },
+      "dominantColor": "#d97847",
+      "palette": [
+        "#d97847",
+        "#644d19",
+        "#b98767",
+        "#220d07",
+        "#876c28"
+      ],
+      "brightness": 0.477,
+      "saturation": 0.657,
+      "warmth": "warm",
+      "warmthScore": 0.439,
+      "contrast": 0.485,
+      "busyness": 0.175,
+      "timeOfDay": "sunset",
+      "autoTags": [
+        "warm",
+        "vibrant"
+      ]
+    },
+    {
+      "id": "bg-17-media_1797511692625_2058",
+      "fileName": "media_1797511692625_205839b7.jpg",
+      "hash": "b792c37404dad257",
+      "width": 736,
+      "height": 737,
+      "aspectRatio": 0.999,
+      "caption": "media_1797511692625_205839b7",
+      "excluded": false,
+      "genreHints": [],
+      "tags": [
+        "warm",
+        "vibrant",
+        "energetic",
+        "dreamy",
+        "sunset"
+      ],
+      "mood": "warm",
+      "lqip": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAABQBgCdASoYABgAPt1ipk6opaMiKA1REBuJZgCdMuujbCSb356CKmH4VnJniiwn30sigTX3X0g7hD5qAAD5BzzRnIpptVV9Mq/oisXImfT5vVMgySHzCfHy+09tC2Jq/eNq5zNGsQwGjO1RwWSfytNrWDz3GApt11veud9Js9wvYmlSd9XoqKg//TAvOJJD78X0x7Gfi+F3mayAAAA=",
+      "variants": {
+        "webp": {
+          "640": "music-player/backgrounds/bg-17-media_1797511692625_2058-640.webp",
+          "1080": "music-player/backgrounds/bg-17-media_1797511692625_2058-1080.webp",
+          "1920": "music-player/backgrounds/bg-17-media_1797511692625_2058-1920.webp",
+          "2560": "music-player/backgrounds/bg-17-media_1797511692625_2058-2560.webp"
+        }
+      },
+      "dominantColor": "#e8e8e9",
+      "palette": [
+        "#e8e8e9",
+        "#272426",
+        "#e9a866",
+        "#c6c5c8",
+        "#a78748"
+      ],
+      "brightness": 0.573,
+      "saturation": 0.399,
+      "warmth": "warm",
+      "warmthScore": 0.228,
+      "contrast": 0.721,
+      "busyness": 0.463,
+      "timeOfDay": "sunset",
+      "autoTags": [
+        "warm",
+        "vibrant",
+        "energetic",
+        "dreamy"
       ]
     }
   ]

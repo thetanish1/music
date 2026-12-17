@@ -21,9 +21,12 @@ const SEARCH_CATEGORIES = [
 
 export async function renderSearchPage(container, initialQuery = '') {
   const provider = getMusicProvider();
+  const router = playerStore.getCatalogueRouter();
   const allTracks = await provider.getAllTracks();
   let query = String(initialQuery || '');
   let debounceTimer = null;
+  let filters = { language: 'all', era: 'all', genre: 'all', mood: 'all', source: 'all' };
+  let sortBy = 'relevance';
 
   const triggerQuery = (val) => {
     const inp = container.querySelector('#mp-search-input');
@@ -101,7 +104,16 @@ export async function renderSearchPage(container, initialQuery = '') {
       return;
     }
 
-    const { tracks, artists, albums } = await provider.search(trimmed);
+    const unified = await router.searchUnified(trimmed, {
+      enabledProviders: playerStore.state.enabledProviders,
+      filters,
+      sortBy,
+      musicKitAuthorized: playerStore.state.musicKitAuthorized
+    });
+    const localRes = await provider.search(trimmed);
+    const tracks = unified.tracks;
+    const artists = unified.artists.length > 0 ? unified.artists : localRes.artists;
+    const albums = unified.albums.length > 0 ? unified.albums : localRes.albums;
     const matchedPlaylists = playerStore.state.playlists.filter(p => p.title.toLowerCase().includes(trimmed.toLowerCase()));
 
     if (tracks.length === 0 && artists.length === 0 && albums.length === 0 && matchedPlaylists.length === 0) {
@@ -150,6 +162,11 @@ export async function renderSearchPage(container, initialQuery = '') {
     }
 
     resultsHost.innerHTML = `
+      ${unified.partial ? `
+        <div class="mp-partial-banner" role="status">
+          Some catalogue providers were unavailable; showing results from responding sources.
+        </div>
+      ` : ''}
       ${topItems.length > 0 ? `
         <section class="mp-section">
           <h2 class="mp-section-title" style="margin-bottom:14px;">Top Results &rsaquo;</h2>
@@ -256,20 +273,96 @@ export async function renderSearchPage(container, initialQuery = '') {
   };
 
   container.innerHTML = `
-    <div class="mp-search-bar-wrap">
+    <div class="mp-search-bar-wrap" style="flex-direction:column;align-items:center;gap:12px;">
       <div class="mp-search-pill">
         <span class="mp-search-pill-icon">${iconSvg('search', 17)}</span>
         <input
           id="mp-search-input"
           type="search"
           value="${escapeHtml(query)}"
-          placeholder="Search"
+          placeholder="Search Hindi, Bollywood, Artists, Songs..."
           aria-label="Search library"
         />
+      </div>
+      <div class="mp-search-tools-row">
+        <select id="mp-filter-lang" aria-label="Filter by language" class="mp-filter-select">
+          <option value="all">All Languages</option>
+          <option value="hindi">Hindi</option>
+          <option value="punjabi">Punjabi</option>
+          <option value="english">English</option>
+        </select>
+        <select id="mp-filter-era" aria-label="Filter by era" class="mp-filter-select">
+          <option value="all">All Eras</option>
+          <option value="60s-80s">60s–80s</option>
+          <option value="90s">90s</option>
+          <option value="2000s">2000s</option>
+          <option value="2010s">2010s</option>
+          <option value="2020s">2020s</option>
+        </select>
+        <select id="mp-filter-genre" aria-label="Filter by genre" class="mp-filter-select">
+          <option value="all">All Genres</option>
+          <option value="bollywood">Bollywood</option>
+          <option value="romantic">Romantic</option>
+          <option value="party">Party</option>
+          <option value="sad">Sad</option>
+          <option value="devotional">Devotional</option>
+          <option value="ghazal">Ghazal</option>
+          <option value="indie">Indie</option>
+          <option value="lofi">Lo-Fi</option>
+        </select>
+        <select id="mp-filter-source" aria-label="Filter by source" class="mp-filter-select">
+          <option value="all">All Sources</option>
+          <option value="local">Local Library</option>
+          <option value="apple">Apple Music</option>
+          <option value="jamendo">Jamendo</option>
+          <option value="audius">Audius</option>
+          <option value="youtube">YouTube</option>
+        </select>
+        <select id="mp-sort-by" aria-label="Sort results" class="mp-filter-select">
+          <option value="relevance">Sort: Relevance</option>
+          <option value="newest">Sort: Newest</option>
+          <option value="popularity">Sort: Popularity</option>
+        </select>
+        <button type="button" class="mp-btn" id="mp-apple-signin-btn">
+          ${playerStore.state.musicKitAuthorized ? 'Apple Music Signed In' : 'Sign in with Apple Music for full songs'}
+        </button>
+      </div>
+      <div class="mp-yt-paste-row">
+        <input id="mp-yt-link-input" type="url" placeholder="Paste a YouTube link (official embed, 0 quota)" aria-label="Paste a YouTube link" />
+        <button type="button" class="mp-btn mp-btn-primary" id="mp-yt-link-btn">Watch Embed</button>
       </div>
     </div>
     <div id="mp-search-results"></div>
   `;
+
+  const bindFilter = (id, key) => {
+    container.querySelector(id)?.addEventListener('change', (e) => {
+      filters[key] = e.target.value;
+      if (query.trim()) runSearch(query);
+    });
+  };
+  bindFilter('#mp-filter-lang', 'language');
+  bindFilter('#mp-filter-era', 'era');
+  bindFilter('#mp-filter-genre', 'genre');
+  bindFilter('#mp-filter-source', 'source');
+  container.querySelector('#mp-sort-by')?.addEventListener('change', (e) => {
+    sortBy = e.target.value;
+    if (query.trim()) runSearch(query);
+  });
+  container.querySelector('#mp-apple-signin-btn')?.addEventListener('click', () => {
+    playerStore.signInAppleMusic();
+  });
+  container.querySelector('#mp-yt-link-btn')?.addEventListener('click', async () => {
+    const inp = container.querySelector('#mp-yt-link-input');
+    const val = inp?.value?.trim();
+    if (!val) return;
+    try {
+      await playerStore.resolveYouTubeLink(val);
+    } catch (err) {
+      playerStore.state.errorBanner = err.message;
+      playerStore.emitState(['error']);
+    }
+  });
 
   const input = container.querySelector('#mp-search-input');
   input?.addEventListener('input', (e) => {

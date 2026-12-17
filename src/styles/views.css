@@ -1031,3 +1031,40 @@
   from { transform: scale(0.92); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
+
+/* Blurred Song Background Layer on Aura Spatial Stage */
+.spatial-stage-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.stage-blur-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(42px) saturate(1.45) brightness(0.48);
+  transform: scale(1.16);
+  opacity: 0.78;
+  transition: background-image 0.9s ease, opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.stage-blur-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(circle at center, rgba(10, 12, 20, 0.25) 0%, rgba(6, 8, 14, 0.68) 100%);
+  pointer-events: none;
+}
+
+#stage-visualizer-canvas {
+  position: relative;
+  z-index: 1;
+}
+
+.stage-top-selector,
+.stage-center-anchor {
+  z-index: 2;
+}

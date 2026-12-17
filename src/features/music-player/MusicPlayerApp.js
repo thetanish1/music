@@ -132,7 +132,7 @@ export async function mountMusicPlayer(hostElement, { onExit } = {}) {
   };
 
   const renderBanners = () => {
-    const { isOnline, errorBanner, autoplayBlocked } = playerStore.state;
+    const { isOnline, errorBanner, autoplayBlocked, previewEndedPrompt } = playerStore.state;
     const html = [];
     if (!isOnline) {
       html.push(`<div class="mp-offline-banner" role="status"><span>You are offline. Downloaded tracks remain playable from local cache.</span></div>`);
@@ -143,8 +143,23 @@ export async function mountMusicPlayer(hostElement, { onExit } = {}) {
     if (autoplayBlocked) {
       html.push(`<div class="mp-offline-banner" role="status"><span>Browser paused automatic playback. Tap Play to start listening.</span></div>`);
     }
+    if (previewEndedPrompt) {
+      const extUrl = previewEndedPrompt.track?.externalUrl || 'https://music.apple.com/in';
+      html.push(`
+        <div class="mp-preview-banner" id="mp-preview-end-banner" role="status">
+          <span>${previewEndedPrompt.message}</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="mp-btn mp-btn-primary" id="mp-preview-signin-btn">Sign in to Apple Music</button>
+            <a class="mp-btn" href="${extUrl}" target="_blank" rel="noopener noreferrer">Open in Apple Music</a>
+            <button type="button" class="mp-icon-btn" id="mp-preview-dismiss-btn" aria-label="Dismiss">${iconSvg('close', 16)}</button>
+          </div>
+        </div>
+      `);
+    }
     bannerHostEl.innerHTML = html.join('');
     bannerHostEl.querySelector('#mp-dismiss-err')?.addEventListener('click', () => playerStore.dismissError());
+    bannerHostEl.querySelector('#mp-preview-signin-btn')?.addEventListener('click', () => playerStore.signInAppleMusic());
+    bannerHostEl.querySelector('#mp-preview-dismiss-btn')?.addEventListener('click', () => playerStore.dismissPreviewPrompt());
   };
 
   const renderCurrentRoute = async () => {

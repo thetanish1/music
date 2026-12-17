@@ -1,5 +1,9 @@
 import { getMusicProvider } from '../providers/providerFactory.js';
+import { CatalogueRouter } from '../providers/CatalogueRouter.js';
+import { YouTubeEmbedProvider } from '../providers/YouTubeEmbedProvider.js';
 import { mpAudioEngine } from '../services/audioEngine.js';
+import { musicKitService } from '../services/musicKitService.js';
+import { youtubeEmbedService } from '../services/youtubeEmbedService.js';
 import { playerPersistence, DEFAULT_SETTINGS, EQ_PRESETS } from '../services/persistence.js';
 import { offlineCache } from '../services/offlineCache.js';
 import { resolveTrackLyrics } from '../services/lrcParser.js';
@@ -46,6 +50,17 @@ class MusicPlayerStore extends EventTarget {
       sleepTimer: { remainingSeconds: 0, mode: null },
       errorBanner: null,
       autoplayBlocked: false,
+      activeEngine: 'audio', // 'audio' | 'youtube' | 'musickit'
+      musicKitConfigured: false,
+      musicKitAuthorized: false,
+      previewEndedPrompt: null,
+      enabledProviders: {
+        local: true,
+        apple: true,
+        jamendo: true,
+        audius: true,
+        youtube: true
+      },
 
       queue: [],
       queueIndex: -1,
@@ -263,6 +278,15 @@ class MusicPlayerStore extends EventTarget {
     });
 
     mpAudioEngine.addEventListener('ended', () => {
+      if (this.state.currentTrack?.playbackType === 'preview' && !this.state.musicKitAuthorized) {
+        this.state.isPlaying = false;
+        this.state.previewEndedPrompt = {
+          track: this.state.currentTrack,
+          message: '30-second preview ended. Sign in to Apple Music for the full song or open in Apple Music.'
+        };
+        this.emitState(['playback-state', 'preview-end']);
+        return;
+      }
       this.next({ useCrossfade: false });
     });
 
@@ -421,7 +445,7 @@ class MusicPlayerStore extends EventTarget {
       }
     }
 
-    await mpAudioEngine.loadAndPlay(trackToPlay, { autoplay: true, useCrossfade });
+    await this.playWithAppropriateEngine(trackToPlay, { autoplay: true, useCrossfade });
     this.emitState(['queue', 'history', ...changed]);
 
     const remaining = this.state.queue.length - 1 - this.state.queueIndex;
@@ -471,18 +495,167 @@ class MusicPlayerStore extends EventTarget {
     const track = this.state.queue[index];
     await this.ensureTrackStream(track);
     this.recordPlayStats(track);
-    await mpAudioEngine.loadAndPlay(track, { autoplay: true });
+    await this.playWithAppropriateEngine(track, { autoplay: true });
     this.emitState(['queue', 'history']);
   }
 
+  async playWithAppropriateEngine(track, { autoplay = true, useCrossfade = false, startPosition = 0 } = {}) {
+    if (!track) return;
+    this.state.previewEndedPrompt = null;
+
+    if (track.source === 'youtube' || track.playbackType === 'youtube' || track.youtubeVideoId) {
+      mpAudioEngine.pause();
+      musicKitService.pause();
+      this.state.activeEngine = 'youtube';
+      this.state.currentTrack = track;
+      this.state.duration = track.duration || 240;
+      this.state.currentTime = 0;
+      this.state.progress = 0;
+      this.state.lyrics = resolveTrackLyrics(track);
+      this.updateArtworkPalette(track);
+      this.emitState(['track', 'lyrics', 'queue', 'engine']);
+
+      const videoId = track.youtubeVideoId || String(track.id || '').replace(/^yt-/, '');
+      await youtubeEmbedService.loadAndPlay(videoId, {
+        onPlayState: (playing) => {
+          this.state.isPlaying = playing;
+          this.emitState(['playback-state']);
+        },
+        onTime: (cur, dur) => {
+          this.state.currentTime = cur;
+          if (dur > 0) this.state.duration = dur;
+          this.state.progress = this.state.duration > 0 ? (cur / this.state.duration) * 100 : 0;
+          this.emitState(['time']);
+        },
+        onEnded: () => this.next({ useCrossfade: false }),
+        onError: (msg) => {
+          this.state.errorBanner = msg;
+          this.emitState(['error']);
+        }
+      });
+      return;
+    }
+
+    youtubeEmbedService.pause();
+    youtubeEmbedService.hideDock();
+
+    if (track.source === 'apple' && this.state.musicKitAuthorized && track.appleId) {
+      mpAudioEngine.pause();
+      this.state.activeEngine = 'musickit';
+      this.state.currentTrack = track;
+      this.state.duration = track.duration || 0;
+      this.state.lyrics = resolveTrackLyrics(track);
+      this.updateArtworkPalette(track);
+      this.emitState(['track', 'lyrics', 'queue', 'engine']);
+      const ok = await musicKitService.playSong(track.appleId);
+      if (ok) {
+        this.state.isPlaying = true;
+        this.emitState(['playback-state']);
+        return;
+      }
+    }
+
+    musicKitService.pause();
+    this.state.activeEngine = 'audio';
+    await mpAudioEngine.loadAndPlay(track, { autoplay, useCrossfade, startPosition });
+  }
+
+  getCatalogueRouter() {
+    if (!this._catalogueRouter) {
+      this._catalogueRouter = new CatalogueRouter({ localProvider: getMusicProvider() });
+    }
+    return this._catalogueRouter;
+  }
+
+  async signInAppleMusic() {
+    const res = await musicKitService.authorize();
+    this.state.musicKitConfigured = musicKitService.configured;
+    this.state.musicKitAuthorized = musicKitService.authorized;
+    if (!res.ok) {
+      this.state.errorBanner = res.reason || 'Apple Music sign-in requires server MusicKit credentials.';
+      this.emitState(['error', 'musickit']);
+    } else {
+      this.state.previewEndedPrompt = null;
+      this.emitState(['musickit', 'preview-end']);
+    }
+    return res;
+  }
+
+  async signOutAppleMusic() {
+    await musicKitService.signOut();
+    this.state.musicKitAuthorized = false;
+    this.emitState(['musickit']);
+  }
+
+  setProviderEnabled(name, enabled) {
+    this.state.enabledProviders = {
+      ...this.state.enabledProviders,
+      [name]: Boolean(enabled)
+    };
+    this.emitState(['providers']);
+  }
+
+  dismissPreviewPrompt() {
+    this.state.previewEndedPrompt = null;
+    this.emitState(['preview-end']);
+  }
+
+  async resolveYouTubeLink(rawUrl) {
+    const yt = new YouTubeEmbedProvider();
+    const track = await yt.resolveLink(rawUrl);
+    await this.playTrack(track);
+    return track;
+  }
+
+  addLocalTrack({ title, artist, album = 'Local Upload', language = 'Hindi', artwork = '', audioUrl, lrc = '', licenceNote }) {
+    if (!title || !artist || !audioUrl || !licenceNote) {
+      throw new Error('Title, artist, audio file/URL, and licence note are required.');
+    }
+    const track = {
+      id: `local-admin-${Date.now()}`,
+      title: title.trim(),
+      artist: artist.trim(),
+      artistId: `art-local-${artist.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      album: album.trim() || 'Local Upload',
+      albumId: `alb-local-${Date.now()}`,
+      duration: 180,
+      language,
+      genre: language,
+      artwork,
+      audioUrl,
+      lrc,
+      licenceNote: licenceNote.trim(),
+      source: 'local',
+      sourceLabel: 'Local Library',
+      playbackType: 'full',
+      badgeText: 'Full',
+      addedAt: Date.now(),
+      tags: [language.toLowerCase(), 'local']
+    };
+    this.allTracks = [track, ...this.allTracks];
+    this.recomputeBackgrounds();
+    this.emitState(['library']);
+    return track;
+  }
+
   async togglePlay() {
+    if (this.state.activeEngine === 'youtube') {
+      if (this.state.isPlaying) youtubeEmbedService.pause();
+      else youtubeEmbedService.play();
+      return;
+    }
+    if (this.state.activeEngine === 'musickit') {
+      if (this.state.isPlaying) musicKitService.pause();
+      else await musicKitService.play();
+      return;
+    }
     if (!this.state.currentTrack && this.allTracks.length > 0) {
       this.playTrack(this.allTracks[0], this.allTracks);
       return;
     }
     if (this.state.currentTrack && (!this.state.currentTrack.audioUrl || !mpAudioEngine.activeDeck?.src)) {
       await this.ensureTrackStream(this.state.currentTrack);
-      await mpAudioEngine.loadAndPlay(this.state.currentTrack, {
+      await this.playWithAppropriateEngine(this.state.currentTrack, {
         startPosition: this.state.currentTime,
         autoplay: true
       });
@@ -582,6 +755,14 @@ class MusicPlayerStore extends EventTarget {
   }
 
   seekToSeconds(sec) {
+    if (this.state.activeEngine === 'youtube') {
+      youtubeEmbedService.seekTo(sec);
+      return;
+    }
+    if (this.state.activeEngine === 'musickit') {
+      musicKitService.seekTo(sec);
+      return;
+    }
     mpAudioEngine.seekToSeconds(sec);
   }
 
