@@ -33,11 +33,28 @@ export class JamendoProvider extends MusicProvider {
       trackNumber: item.position || idx + 1,
       duration: Number(item.duration) || 180,
       genre: item.musicinfo?.tags?.genres?.[0] || 'Independent',
+      language: /hindi|bollywood|indian|sufi|bhajan/i.test(`${item.name} ${item.musicinfo?.tags?.genres?.join(' ') || ''}`) ? 'Hindi' : 'Global',
       artwork: item.album_image || item.image || '',
       audioUrl: item.audio || item.audiodownload || '',
+      externalUrl: item.shareurl || `https://www.jamendo.com/track/${item.id}`,
+      licenseUrl: item.license_ccurl || 'https://creativecommons.org/licenses/',
+      source: 'jamendo',
+      sourceLabel: 'Jamendo',
+      playbackType: 'full',
+      badgeText: 'Full',
+      licenceNote: item.license_ccurl ? `Creative Commons (${item.license_ccurl})` : 'Creative Commons Licensed (Jamendo)',
       accentColor: '#fa243c',
       addedAt: Date.now()
     };
+  }
+
+  async searchViaProxy(query, limit = 20, fetchImpl = null) {
+    const fn = fetchImpl || globalThis.fetch.bind(globalThis);
+    const res = await fn(`/api/catalogue/jamendo/search?q=${encodeURIComponent(query)}&limit=${limit}`);
+    if (!res.ok) throw new Error(`Jamendo proxy error (${res.status})`);
+    const json = await res.json();
+    const tracks = (json.results || []).map((r, i) => this.mapTrack(r, i));
+    return { tracks, artists: [], albums: [], unconfigured: Boolean(json.unconfigured) };
   }
 
   async fetchApi(endpoint, params = {}) {

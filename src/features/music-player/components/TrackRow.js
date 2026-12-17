@@ -2,6 +2,7 @@ import { iconSvg, escapeHtml } from './icons.js';
 import { formatTime } from '../services/timeFormat.js';
 import { playerStore } from '../store/playerStore.js';
 import { openTrackContextMenu } from './ContextMenu.js';
+import { getTrackPlaybackBadge } from '../providers/CatalogueRouter.js';
 
 /**
  * Renders a track row DOM element with play click, heart toggle, right-click & long-press menu.
@@ -10,6 +11,8 @@ export function createTrackRow(track, index, onPlay, { extraActionsHtml = '' } =
   const isPlaying = playerStore.state.currentTrack?.id === track.id;
   const isFav = playerStore.isFavourite(track.id);
   const isDl = playerStore.isDownloaded(track.id);
+  const badge = getTrackPlaybackBadge(track, { musicKitAuthorized: playerStore.state.musicKitAuthorized });
+  const sourceLabel = track.sourceLabel || (track.source ? track.source : 'Local');
 
   const row = document.createElement('div');
   row.className = `mp-track-row${isPlaying ? ' playing' : ''}`;
@@ -23,7 +26,11 @@ export function createTrackRow(track, index, onPlay, { extraActionsHtml = '' } =
     <img class="mp-row-art" src="${escapeHtml(track.artwork)}" alt="${escapeHtml(track.album)}" loading="lazy" decoding="async" />
     <div class="mp-row-main">
       <div class="mp-row-title">${escapeHtml(track.title)}</div>
-      <div class="mp-row-artist">${escapeHtml(track.artist)}</div>
+      <div class="mp-row-artist">
+        <span>${escapeHtml(track.artist)}</span>
+        <span class="mp-badge mp-badge-${escapeHtml(badge.kind)}" data-playback-badge="${escapeHtml(badge.kind)}">${escapeHtml(badge.text)}</span>
+        <span class="mp-badge mp-badge-source">${escapeHtml(sourceLabel)}</span>
+      </div>
     </div>
     <div class="mp-row-album">${escapeHtml(track.album)}</div>
     <div class="mp-row-dur">${formatTime(track.duration)}</div>

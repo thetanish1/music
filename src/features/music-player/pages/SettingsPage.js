@@ -151,6 +151,55 @@ export async function renderSettingsPage(container) {
         </label>
       </section>
 
+      <section style="padding:18px;border-radius:16px;background:var(--mp-bg-elevated);border:1px solid var(--mp-border);display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <h2 style="margin:0;font-size:1.05rem;">Legal Catalogue Providers &amp; Quota Admin</h2>
+          <button type="button" class="mp-btn" id="mp-admin-clear-proxy-cache">Clear Server Cache</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;">
+          ${['local', 'apple', 'jamendo', 'audius', 'youtube'].map(p => `
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.88rem;cursor:pointer;">
+              <input type="checkbox" class="mp-provider-toggle" data-provider-name="${p}" ${playerStore.state.enabledProviders?.[p] ? 'checked' : ''} />
+              <span style="text-transform:capitalize;">${p}</span>
+            </label>
+          `).join('')}
+        </div>
+        <div id="mp-admin-quota-status" style="font-size:0.82rem;color:var(--mp-text-muted);">Loading server provider &amp; YouTube quota status...</div>
+      </section>
+
+      <section style="padding:18px;border-radius:16px;background:var(--mp-bg-elevated);border:1px solid var(--mp-border);display:flex;flex-direction:column;gap:10px;">
+        <h2 style="margin:0;font-size:1.05rem;">Upload Owned / Licensed Local Track</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+          <input id="mp-up-title" type="text" placeholder="Track Title *" style="padding:8px 10px;border-radius:8px;border:1px solid var(--mp-border);background:var(--mp-bg-card);color:var(--mp-text);" />
+          <input id="mp-up-artist" type="text" placeholder="Artist *" style="padding:8px 10px;border-radius:8px;border:1px solid var(--mp-border);background:var(--mp-bg-card);color:var(--mp-text);" />
+          <input id="mp-up-album" type="text" placeholder="Album" style="padding:8px 10px;border-radius:8px;border:1px solid var(--mp-border);background:var(--mp-bg-card);color:var(--mp-text);" />
+          <input id="mp-up-lang" type="text" value="Hindi" placeholder="Language" style="padding:8px 10px;border-radius:8px;border:1px solid var(--mp-border);background:var(--mp-bg-card);color:var(--mp-text);" />
+        </div>
+        <input id="mp-up-audio" type="url" placeholder="Owned/Licensed Audio URL *" style="padding:8px 10px;border-radius:8px;border:1px solid var(--mp-border);background:var(--mp-bg-card);color:var(--mp-text);" />
+        <input id="mp-up-licence" type="text" placeholder="Required Licence Note (e.g. CC BY 4.0 or Owned Master) *" required style="padding:8px 10px;border-radius:8px;border:1px solid var(--mp-border);background:var(--mp-bg-card);color:var(--mp-text);" />
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button type="button" class="mp-btn mp-btn-primary" id="mp-up-submit">Add Licensed Track</button>
+          <span id="mp-up-msg" style="font-size:0.82rem;color:var(--mp-text-muted);"></span>
+        </div>
+      </section>
+
+      <section style="padding:18px;border-radius:16px;background:var(--mp-bg-elevated);border:1px solid var(--mp-border);display:flex;flex-direction:column;gap:8px;font-size:0.84rem;color:var(--mp-text-secondary);">
+        <h2 style="margin:0;font-size:1.05rem;color:var(--mp-text);">About, Legal Attribution &amp; Privacy</h2>
+        <p style="margin:0;">
+          <strong>What "Preview 30s" means:</strong> Apple iTunes Search tracks stream official 30-second promotional clips only. Full-length playback requires signing in with your own Apple Music subscription via MusicKit JS (no Apple user tokens are stored on our server).
+        </p>
+        <p style="margin:0;">
+          <strong>Sources &amp; Credits:</strong>
+          <a href="https://music.apple.com" target="_blank" rel="noopener noreferrer" style="color:var(--mp-accent);">Apple Music</a> ·
+          <a href="https://www.jamendo.com" target="_blank" rel="noopener noreferrer" style="color:var(--mp-accent);">Jamendo (Creative Commons)</a> ·
+          <a href="https://audius.co" target="_blank" rel="noopener noreferrer" style="color:var(--mp-accent);">Audius (Open Music License)</a> ·
+          <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" style="color:var(--mp-accent);">YouTube Official Embed</a>
+        </p>
+        <p style="margin:0;">
+          <strong>Takedown / Rights Contact:</strong> <a href="mailto:legal@auramusic.example" style="color:var(--mp-accent);">legal@auramusic.example</a>
+        </p>
+      </section>
+
       <section style="padding:18px;border-radius:16px;background:var(--mp-bg-elevated);border:1px solid var(--mp-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div>
           <h2 style="margin:0 0 4px;font-size:1.05rem;">Offline Storage &amp; History</h2>
@@ -216,5 +265,47 @@ export async function renderSettingsPage(container) {
   container.querySelector('#mp-set-clear-btn')?.addEventListener('click', async () => {
     await playerStore.clearCacheAndHistory();
     renderSettingsPage(container);
+  });
+
+  container.querySelectorAll('.mp-provider-toggle').forEach(chk => {
+    chk.addEventListener('change', () => {
+      playerStore.setProviderEnabled(chk.dataset.providerName, chk.checked);
+    });
+  });
+
+  const loadQuota = async () => {
+    const el = container.querySelector('#mp-admin-quota-status');
+    if (!el) return;
+    try {
+      const res = await fetch('/api/catalogue/status');
+      const data = await res.json();
+      const yt = data.providers?.youtube || {};
+      el.textContent = `Cache entries: ${data.cacheEntries ?? 0} · Apple MusicKit: ${data.providers?.apple?.musicKitConfigured ? 'Configured' : 'Previews only (no server token)'} · Jamendo: ${data.providers?.jamendo?.configured ? 'Configured' : 'Key missing'} · Audius: Ready · YouTube quota: ${yt.dailyUnitsUsed ?? 0}/${yt.dailyLimit ?? 10000} units`;
+    } catch {
+      el.textContent = 'Server proxy status unavailable in static mode.';
+    }
+  };
+  loadQuota();
+
+  container.querySelector('#mp-admin-clear-proxy-cache')?.addEventListener('click', async () => {
+    await fetch('/api/catalogue/cache/clear', { method: 'POST' }).catch(() => {});
+    loadQuota();
+  });
+
+  container.querySelector('#mp-up-submit')?.addEventListener('click', () => {
+    const msgEl = container.querySelector('#mp-up-msg');
+    try {
+      const track = playerStore.addLocalTrack({
+        title: container.querySelector('#mp-up-title')?.value,
+        artist: container.querySelector('#mp-up-artist')?.value,
+        album: container.querySelector('#mp-up-album')?.value,
+        language: container.querySelector('#mp-up-lang')?.value || 'Hindi',
+        audioUrl: container.querySelector('#mp-up-audio')?.value,
+        licenceNote: container.querySelector('#mp-up-licence')?.value
+      });
+      if (msgEl) msgEl.textContent = `Added "${track.title}" (${track.licenceNote})`;
+    } catch (err) {
+      if (msgEl) msgEl.textContent = err.message;
+    }
   });
 }
