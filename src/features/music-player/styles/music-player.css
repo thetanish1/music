@@ -1227,13 +1227,49 @@
   }
 
   .mp-scroll-view {
-    padding: 16px 16px calc(var(--mp-tabbar-h) + var(--mp-mini-h) + env(safe-area-inset-bottom) + 28px);
+    padding: 16px 16px calc(136px + env(safe-area-inset-bottom));
+  }
+
+  .mp-page-title {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 14px;
   }
 
   .mp-card-grid,
   .mp-mix-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
     gap: 14px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .mp-card-grid::-webkit-scrollbar,
+  .mp-mix-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mp-card-grid > * {
+    flex: 0 0 156px;
+    scroll-snap-align: start;
+  }
+
+  .mp-mix-grid > * {
+    flex: 0 0 218px;
+    scroll-snap-align: start;
+  }
+
+  .mp-search-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+  }
+
+  .mp-search-cat-card {
+    height: 108px !important;
+    padding: 12px;
   }
 
   .mp-genre-grid {
@@ -1257,61 +1293,116 @@
     min-height: 44px;
   }
 
-  /* Docked Mini Player directly above bottom tab bar */
+  /* Floating iOS Liquid Glass Mini Player Pill above Tab Bar */
   .mp-mobile-mini {
     position: fixed;
-    left: 10px;
-    right: 10px;
-    bottom: calc(var(--mp-tabbar-h) + env(safe-area-inset-bottom) + 8px);
-    height: var(--mp-mini-h);
+    left: 12px;
+    right: 12px;
+    bottom: calc(58px + max(10px, env(safe-area-inset-bottom)) + 10px);
+    height: 56px;
     z-index: 350;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 10px;
-    border-radius: 16px;
-    background: var(--mp-glass-strong);
-    backdrop-filter: blur(26px) saturate(180%);
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    border: 1px solid var(--mp-border-strong);
-    box-shadow: var(--mp-shadow-lg);
+    padding: 6px 12px;
+    border-radius: var(--mp-radius-full);
+    background: var(--mp-liquid-pill);
+    backdrop-filter: blur(var(--mp-blur)) saturate(210%);
+    -webkit-backdrop-filter: blur(var(--mp-blur)) saturate(210%);
+    border: 1px solid var(--mp-liquid-border);
+    box-shadow: var(--mp-liquid-shadow), var(--mp-liquid-highlight);
     touch-action: pan-y;
+    transition: transform 0.25s var(--mp-ease-spring), opacity 0.25s ease;
+  }
+
+  .mp-mobile-mini:active {
+    transform: scale(0.985);
   }
 
   .mp-mobile-tabs {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(var(--mp-tabbar-h) + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
+    left: 12px;
+    right: 12px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    height: 58px;
     z-index: 340;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    pointer-events: none;
+  }
+
+  .mp-mobile-tab-pill {
+    flex: 1;
+    height: 56px;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    background: var(--mp-glass-strong);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    border-top: 1px solid var(--mp-border);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    padding: 4px 6px;
+    border-radius: var(--mp-radius-full);
+    background: var(--mp-liquid-pill);
+    backdrop-filter: blur(var(--mp-blur)) saturate(210%);
+    -webkit-backdrop-filter: blur(var(--mp-blur)) saturate(210%);
+    border: 1px solid var(--mp-liquid-border);
+    box-shadow: var(--mp-liquid-shadow), var(--mp-liquid-highlight);
+    pointer-events: auto;
+  }
+
+  .mp-tab-search-circle {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: var(--mp-radius-full);
+    background: var(--mp-liquid-pill);
+    backdrop-filter: blur(var(--mp-blur)) saturate(210%);
+    -webkit-backdrop-filter: blur(var(--mp-blur)) saturate(210%);
+    border: 1px solid var(--mp-liquid-border);
+    box-shadow: var(--mp-liquid-shadow), var(--mp-liquid-highlight);
+    color: var(--mp-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform 0.22s var(--mp-ease-spring), color 0.2s ease;
+  }
+
+  .mp-tab-search-circle.active {
+    color: var(--mp-accent);
+  }
+
+  .mp-tab-search-circle:active {
+    transform: scale(0.92);
   }
 
   .mp-tab-btn {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    min-height: 44px;
+    gap: 2px;
+    min-height: 46px;
     border: none;
+    border-radius: var(--mp-radius-full);
     background: transparent;
     color: var(--mp-text-muted);
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 600;
     cursor: pointer;
     padding: 4px 2px;
+    transition: transform 0.22s var(--mp-ease-spring), color 0.2s ease, background-color 0.25s ease;
+  }
+
+  .mp-tab-btn:active {
+    transform: scale(0.92);
   }
 
   .mp-tab-btn.active {
     color: var(--mp-accent);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   .mp-now-playing {
@@ -1821,4 +1912,162 @@
   color: #fff;
   font-size: 1.1rem;
   cursor: pointer;
+}
+
+/* Apple Intelligence AI Gradient Glow (Skiper 86 inspired, Play & Pause reactive) */
+@property --mp-ai-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes mp-ai-spin {
+  to {
+    --mp-ai-angle: 360deg;
+  }
+}
+
+@keyframes mp-ai-bloom {
+  0% {
+    opacity: 0.95;
+    filter: blur(22px) saturate(1.45);
+  }
+  100% {
+    opacity: 0.34;
+    filter: blur(14px) saturate(1.2);
+  }
+}
+
+.mp-ai-edge-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--mp-ai-angle),
+    #bc82f3,
+    #f5b9ea,
+    #8d99ff,
+    #aa6eee,
+    #ff6778,
+    #ffba71,
+    #c686ff,
+    #bc82f3
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  filter: blur(14px) saturate(1.25);
+  transition: opacity 0.45s ease;
+}
+
+.mp-ai-edge-glow.is-playing {
+  opacity: 0.34;
+  animation: mp-ai-spin 4s linear infinite;
+}
+
+.mp-ai-edge-glow.is-pulse {
+  opacity: 0.92;
+  animation: mp-ai-spin 2.2s linear infinite, mp-ai-bloom 1.35s ease-out forwards;
+}
+
+.mp-desktop-bar::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--mp-ai-angle),
+    #bc82f3,
+    #f5b9ea,
+    #8d99ff,
+    #ff6778,
+    #ffba71,
+    #bc82f3
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.mp-desktop-bar.mp-ai-active::before {
+  opacity: 0.55;
+  animation: mp-ai-spin 4s linear infinite;
+}
+
+.mp-desktop-bar.mp-ai-pulse::before {
+  opacity: 1;
+  animation: mp-ai-spin 2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-ai-edge-glow,
+  .mp-desktop-bar::before {
+    animation: none !important;
+  }
+}
+
+.mp-shell.mp-reduce-motion .mp-ai-edge-glow,
+.mp-shell.mp-reduce-motion .mp-desktop-bar::before {
+  animation: none !important;
+}
+
+/* Skiper-40-inspired Micro-Animations & Smooth Spring Page Reveals */
+@keyframes mp-fade-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mp-scroll-view .mp-section {
+  animation: mp-fade-slide-up 0.36s var(--mp-ease-spring) both;
+}
+
+.mp-scroll-view .mp-section:nth-child(2) { animation-delay: 40ms; }
+.mp-scroll-view .mp-section:nth-child(3) { animation-delay: 80ms; }
+.mp-scroll-view .mp-section:nth-child(4) { animation-delay: 120ms; }
+
+.mp-link-btn {
+  position: relative;
+}
+
+.mp-link-btn::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.24s var(--mp-ease-spring);
+}
+
+.mp-link-btn:hover::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-scroll-view .mp-section {
+    animation: none !important;
+  }
+  .mp-link-btn::after {
+    transition: none !important;
+  }
 }
