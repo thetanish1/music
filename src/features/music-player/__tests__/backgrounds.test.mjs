@@ -27,8 +27,9 @@ function makePhoto(id, overrides = {}) {
   };
 }
 
-test('manifest processed all 11 user photos with 4 WebP variants, LQIP, and 5-colour palette', () => {
-  assert.equal(manifest.count, 11);
+test('manifest processed all user photos with 4 WebP variants, LQIP, and 5-colour palette', () => {
+  assert.equal(manifest.count, manifest.photos.length);
+  assert.ok(manifest.count >= 17);
   assert.equal(manifest.skippedCount, 0);
   for (const p of manifest.photos) {
     assert.ok(p.lqip.startsWith('data:image/webp;base64,'));
@@ -76,7 +77,7 @@ test('no adjacent duplicates and least-recently-used uses every photo before rep
   const photos = manifest.photos; // 11 photos
   const { assignments, stats } = assignBackgrounds(tracks, photos, 2026);
 
-  assert.equal(stats.uniquePhotosUsed, 11, 'All 11 photos should be used before repeating');
+  assert.equal(stats.uniquePhotosUsed, Math.min(tracks.length, photos.length), 'Should use unique photos without repeating until exhausted');
   const seq = tracks.map(t => assignments.get(t.id)?.photo?.id);
   for (let i = 1; i < seq.length; i++) {
     assert.notEqual(seq[i], seq[i - 1], `Adjacent duplicate at index ${i}`);
